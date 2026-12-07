@@ -1042,7 +1042,6 @@ function renderTempsGrid() {
         `<div class="form-group"><label class="form-label">${v.label}</label><input class="form-input" id="tt-${v.id}" type="number" min="0" step="0.5"></div>`).join('');
 }
 renderTempsGrid();
-LIGNES.push(nouvelleLigne());
 renderTypes();
 const FREQ_LABELS = { ponctuel: 'Une fois', mensuel: 'Mensuel', '2sem': 'Toutes les 2 semaines' };
 let calcFreq = 'ponctuel';
@@ -1690,7 +1689,7 @@ function updatePriceLabels() {
 document.addEventListener('DOMContentLoaded', () => { updatePriceLabels(); calc(); });
 
 function resetCalc() {
-    LIGNES = [nouvelleLigne()]; renderTypes();
+    LIGNES = []; renderTypes();
     document.getElementById('km-input').value = 0;
     document.getElementById('ville-input').value = '';
     setFreq('ponctuel');
