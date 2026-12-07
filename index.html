@@ -399,6 +399,9 @@
         .todo-sub { font-size: 0.68rem; font-family: 'DM Mono', monospace; color: var(--muted); margin-top: 2px; }
         .todo-btn { flex-shrink: 0; padding: 7px 10px; border-radius: 8px; border: 1px solid rgba(26,159,212,0.35); background: rgba(26,159,212,0.12); color: var(--accent); font-family: 'Syne', sans-serif; font-size: 0.72rem; font-weight: 700; cursor: pointer; text-decoration: none; }
         .todo-btn.ok { border-color: rgba(46,204,113,0.35); background: rgba(46,204,113,0.12); color: #2ecc71; }
+        .tva-alert { border-radius: 10px; padding: 10px 12px; font-size: 0.74rem; line-height: 1.4; }
+        .tva-alert.warn { background: rgba(240,168,74,0.12); border: 1px solid rgba(240,168,74,0.35); color: #f0a84a; }
+        .tva-alert.danger { background: rgba(240,106,74,0.12); border: 1px solid rgba(240,106,74,0.4); color: var(--danger); }
         .ent-btn { width: 100%; padding: 11px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.82rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
         .hist-btn { background: none; border: 1px solid var(--border); border-radius: 6px; color: var(--accent); font-size: 0.65rem; font-family: 'DM Mono', monospace; padding: 3px 7px; cursor: pointer; margin-left: 4px; }
         /* MONTH SELECTOR */
@@ -890,7 +893,15 @@
                 <div class="form-group"><label class="form-label">Taux cotisations (%)</label><input class="form-input" id="e-tauxCotis" type="number" min="0" step="0.1"></div>
                 <div class="form-group"><label class="form-label">Plafond micro (€)</label><input class="form-input" id="e-plafond" type="number" min="0" step="100"></div>
                 <div class="form-group"><label class="form-label">Seuil franchise TVA (€)</label><input class="form-input" id="e-seuilTVA" type="number" min="0" step="100"></div>
-                <div class="form-group" style="grid-column:1/-1"><label class="form-label">Autre CA de l'année (DB Digital, €)</label><input class="form-input" id="e-autreCA" type="number" min="0" step="10"></div>
+                <div class="form-group"><label class="form-label">Autre CA cette année (DB Digital, €)</label><input class="form-input" id="e-autreCA" type="number" min="0" step="10"></div>
+                <div class="form-group"><label class="form-label">Autre CA l'an dernier (DB Digital, €)</label><input class="form-input" id="e-autreCAPrec" type="number" min="0" step="10"></div>
+                <div class="form-group" style="grid-column:1/-1;margin-top:6px"><label class="form-label" style="color:var(--accent)">Sécurité TVA</label></div>
+                <div class="form-group"><label class="form-label">Seuil majoré TVA (€)</label><input class="form-input" id="e-seuilTVAmaj" type="number" min="0" step="100"></div>
+                <div class="form-group"><label class="form-label">Taux de TVA (%)</label><input class="form-input" id="e-tauxTVA" type="number" min="0" step="0.5"></div>
+                <div class="form-group"><label class="form-label">TVA sur les factures</label>
+                    <select class="form-input" id="e-tvaMode"><option value="auto">Automatique (selon le CA)</option><option value="oui">Toujours</option><option value="non">Jamais</option></select>
+                </div>
+                <div class="form-group"><label class="form-label">N° TVA intracom.</label><input class="form-input" id="e-numTVA" type="text" placeholder="FR.. (si TVA)"></div>
             </div>
         </div>
         <div class="modal-footer">
@@ -1010,12 +1021,38 @@ const STORAGE_KEY = 'vitro_clients';
 const ENT_DEFAUT = {
     nomCommercial: 'Vitro', nomEI: '', siret: '', adresse: '', tel: '', email: '',
     mentionTVA: 'TVA non applicable, art. 293 B du CGI', paiements: 'Liquide · Wero · Virement',
-    declaration: 'trimestriel', tauxCotis: 21.5, plafond: 83600, seuilTVA: 37500, autreCA: 0
+    declaration: 'trimestriel', tauxCotis: 21.5, plafond: 83600, seuilTVA: 37500, autreCA: 0, autreCAPrec: 0,
+    seuilTVAmaj: 41250, tauxTVA: 20, tvaMode: 'auto', numTVA: ''
 };
 const ENT_KEY = 'vitro_entreprise';
 let ENT = (() => { try { return { ...ENT_DEFAUT, ...(JSON.parse(localStorage.getItem(ENT_KEY)) || {}) }; } catch { return { ...ENT_DEFAUT }; } })();
 const ENT_FIELDS = Object.keys(ENT_DEFAUT);
-const ENT_NUM = ['tauxCotis', 'plafond', 'seuilTVA', 'autreCA'];
+const ENT_NUM = ['tauxCotis', 'plafond', 'seuilTVA', 'autreCA', 'autreCAPrec', 'seuilTVAmaj', 'tauxTVA'];
+
+// -- SÉCURITÉ TVA --------------------------------------------
+// Franchise en base : CA N-1 > seuil → TVA dès le 1er janvier ; CA N > seuil majoré → TVA dès le dépassement.
+function encaissementsAnnee(year) {
+    const out = [];
+    getClients().forEach(c => (c.historique || []).forEach(e => { if (e.status === 'paid' && encDate(e) && encDate(e).startsWith(String(year))) out.push(e); }));
+    return out.sort((a, b) => encDate(a) < encDate(b) ? -1 : 1);
+}
+function tvaEtat(dateStr) {
+    dateStr = dateStr || todayStr();
+    const year = parseInt(dateStr.slice(0, 4));
+    const curYear = new Date().getFullYear();
+    if (ENT.tvaMode === 'oui') return { taux: ENT.tauxTVA, raison: 'TVA activée manuellement' };
+    if (ENT.tvaMode === 'non') return { taux: 0, raison: 'TVA désactivée manuellement' };
+    const autre = y => y === curYear ? (ENT.autreCA || 0) : y === curYear - 1 ? (ENT.autreCAPrec || 0) : 0;
+    const caPrec = encaissementsAnnee(year - 1).reduce((s, e) => s + (e.amount || 0), 0) + autre(year - 1);
+    if (caPrec > ENT.seuilTVA) return { taux: ENT.tauxTVA, raison: 'CA ' + (year - 1) + ' au-dessus du seuil : TVA depuis le 01/01/' + year, depuis: year + '-01-01' };
+    let cumul = autre(year), depasse = null;
+    for (const e of encaissementsAnnee(year)) { cumul += e.amount || 0; if (cumul > ENT.seuilTVAmaj) { depasse = encDate(e); break; } }
+    if (depasse && dateStr >= depasse) return { taux: ENT.tauxTVA, raison: 'Seuil majoré dépassé le ' + frDate(depasse) + ' : TVA immédiate', depuis: depasse };
+    return { taux: 0, raison: '' };
+}
+const ttc = (ht, taux) => Math.round(ht * (1 + (taux || 0) / 100) * 100) / 100;
+const e2 = n => (Math.round(n * 100) / 100).toFixed(2).replace('.', ',') + ' €';
+
 function openEntModal() { ENT_FIELDS.forEach(k => document.getElementById('e-' + k).value = ENT[k]); document.getElementById('ent-modal').classList.add('open'); }
 function closeEntModal() { document.getElementById('ent-modal').classList.remove('open'); }
 function saveEnt() {
@@ -1200,7 +1237,7 @@ function renderGestion(clients) {
     impayes.sort((a, b) => a.e.date < b.e.date ? -1 : 1);
     document.getElementById('dash-impayes').innerHTML = impayes.length ? impayes.map(({ c, e }) => {
         const j = joursEntre(e.date, today);
-        const msg = 'Bonjour' + (c.prenom ? ' ' + c.prenom : '') + ', petit rappel pour le nettoyage de vitres du ' + frDate(e.date) + ' (' + e.amount + ' €' + (e.factureNum ? ', facture ' + e.factureNum : '') + '). Paiement possible : ' + (ENT.paiements || 'liquide ou Wero') + '. Merci ! ' + (ENT.nomCommercial || 'Vitro');
+        const msg = 'Bonjour' + (c.prenom ? ' ' + c.prenom : '') + ', petit rappel pour le nettoyage de vitres du ' + frDate(e.date) + ' (' + (e.tvaTaux ? e2(ttc(e.amount, e.tvaTaux)) + ' TTC' : e.amount + ' €') + (e.factureNum ? ', facture ' + e.factureNum : '') + '). Paiement possible : ' + (ENT.paiements || 'liquide ou Wero') + '. Merci ! ' + (ENT.nomCommercial || 'Vitro');
         const relance = c.tel ? `<a class="todo-btn" href="sms:${c.tel.replace(/\s/g, '')}?body=${encodeURIComponent(msg)}">SMS</a>`
             : c.email ? `<a class="todo-btn" href="mailto:${c.email}?subject=${encodeURIComponent('Rappel de paiement')}&body=${encodeURIComponent(msg)}">Mail</a>` : '';
         return `<div class="todo-item"><div class="todo-info"><div class="todo-name">${cname(c)} · ${e.amount} €</div>
@@ -1227,7 +1264,14 @@ function renderGestion(clients) {
     const cls = p => p >= 90 ? ' danger' : p >= 75 ? ' warn' : '';
     const periodeLbl = ENT.declaration === 'mensuel' ? MONTHS_FR[dashMonth] + ' ' + year : 'T' + trim + ' ' + year;
     const e0 = n => Math.round(n).toLocaleString('fr-FR') + ' €';
-    document.getElementById('dash-urssaf').innerHTML = `
+    const tv = tvaEtat();
+    const curY = new Date().getFullYear();
+    const totalCur = encaissementsAnnee(curY).reduce((s, e) => s + (e.amount || 0), 0) + (ENT.autreCA || 0);
+    let alerte = '';
+    if (tv.taux > 0) alerte = `<div class="tva-alert danger"><i class="fas fa-triangle-exclamation"></i> TVA ${tv.taux} % ajoutée sur tes devis et factures. ${tv.raison}.${ENT.tvaMode === 'auto' && !ENT.numTVA ? ' Demande ton n° de TVA au service des impôts et ajoute-le dans Mon entreprise.' : ''}</div>`;
+    else if (ENT.tvaMode === 'auto' && totalCur > ENT.seuilTVA) alerte = `<div class="tva-alert warn"><i class="fas fa-triangle-exclamation"></i> Seuil de ${e0(ENT.seuilTVA)} dépassé : TVA automatique à partir du 01/01/${curY + 1}. Au-delà de ${e0(ENT.seuilTVAmaj)} cette année, elle s'applique tout de suite.</div>`;
+    else if (ENT.tvaMode === 'auto' && totalCur > ENT.seuilTVA * 0.85) alerte = `<div class="tva-alert warn"><i class="fas fa-circle-info"></i> Plus que ${e0(ENT.seuilTVA - totalCur)} avant le seuil de TVA.</div>`;
+    document.getElementById('dash-urssaf').innerHTML = alerte + `
         <div class="dash-row"><span class="k">À déclarer · ${periodeLbl}</span><span class="v" style="color:var(--accent)">${e0(caPeriode)}</span></div>
         <div class="dash-row"><span class="k">Case « prestations de services BIC »</span><span class="k">cotisations ≈ ${e0(caPeriode * ENT.tauxCotis / 100)}</span></div>
         <div class="dash-row" style="margin-top:6px"><span class="k">CA ${year} : vitres ${e0(caAnnee)}${ENT.autreCA ? ' + digital ' + e0(ENT.autreCA) : ''}</span><span class="v">${e0(total)}</span></div>
@@ -1333,8 +1377,10 @@ function calc() {
     const numEl = document.getElementById('total');
     numEl.classList.remove('pop'); void numEl.offsetWidth; numEl.classList.add('pop');
     numEl.textContent = d.total % 1 === 0 ? d.total : d.total.toFixed(2).replace('.', ',');
+    const tvc = tvaEtat().taux;
+    document.getElementById('result-label').dataset.tva = tvc;
     document.getElementById('result-box').style.display = d.nb > 0 ? 'block' : 'none';
-    document.getElementById('result-label').textContent = d.freq === 'ponctuel' ? 'Prix du passage' : (d.sale ? 'Premier passage' : 'Prix par passage');
+    document.getElementById('result-label').textContent = (d.freq === 'ponctuel' ? 'Prix du passage' : (d.sale ? 'Premier passage' : 'Prix par passage')) + (tvc > 0 ? ' HT · ' + e2(ttc(d.total, tvc)) + ' TTC' : '');
 
     const next = document.getElementById('next-price');
     if (d.totalRecurrent !== null && d.totalRecurrent !== d.total) {
@@ -1580,7 +1626,8 @@ function resetCalc() {
 }
 
 // -- PDF (partagé calculateur + fiche boutique) --------------
-function buildPDF({ titre, client, lignes, total, totalRecurrent, freq, isInvoice, num, datePrestation, desc }) {
+function buildPDF({ titre, client, lignes, total, totalRecurrent, freq, isInvoice, num, datePrestation, desc, tvaTaux }) {
+    if (tvaTaux === undefined) tvaTaux = tvaEtat().taux;
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ unit: 'mm', format: 'a4' });
     const W = 210, marginX = 20;
@@ -1630,14 +1677,21 @@ function buildPDF({ titre, client, lignes, total, totalRecurrent, freq, isInvoic
 
     doc.setFillColor(13,15,20); doc.roundedRect(marginX,y,W-marginX*2,22,3,3,'F');
     doc.setTextColor(107,117,148); doc.setFont('helvetica','normal'); doc.setFontSize(9);
+    if (tvaTaux > 0) {
+        doc.text('Total HT : ' + e2(total).replace(' €', ' EUR') + '   ·   TVA ' + tvaTaux + ' % : ' + e2(ttc(total, tvaTaux) - total).replace(' €', ' EUR'), marginX+8, y+9);
+        doc.text(isInvoice ? 'TOTAL TTC A PAYER' : 'TOTAL TTC', marginX+8, y+16);
+        doc.setTextColor(26,159,212); doc.setFont('helvetica','bold'); doc.setFontSize(18);
+        doc.text(e2(ttc(total, tvaTaux)), W-marginX-8, y+15, {align:'right'}); y += 28;
+    } else {
     doc.text(isInvoice ? 'TOTAL A PAYER' : (totalRecurrent && totalRecurrent !== total ? 'PREMIER PASSAGE' : 'PRIX DU PASSAGE'), marginX+8, y+14);
     doc.setTextColor(26,159,212); doc.setFont('helvetica','bold'); doc.setFontSize(18);
     doc.text(Math.round(total)+' €', W-marginX-8, y+15, {align:'right'}); y += 28;
+    }
 
     if (!isInvoice && totalRecurrent) {
         doc.setFillColor(232,246,252); doc.roundedRect(marginX,y,W-marginX*2,14,3,3,'F');
         doc.setTextColor(13,32,64); doc.setFont('helvetica','bold'); doc.setFontSize(10);
-        doc.text('Passages suivants (' + (FREQ_LABELS[freq] || '').toLowerCase() + ') : ' + Math.round(totalRecurrent) + ' €', marginX+6, y+9);
+        doc.text('Passages suivants (' + (FREQ_LABELS[freq] || '').toLowerCase() + ') : ' + (tvaTaux > 0 ? e2(ttc(totalRecurrent, tvaTaux)) + ' TTC' : Math.round(totalRecurrent) + ' €'), marginX+6, y+9);
         y += 20;
     }
 
@@ -1651,7 +1705,8 @@ function buildPDF({ titre, client, lignes, total, totalRecurrent, freq, isInvoic
         doc.text("Sans engagement : le passage regulier s'arrete quand vous voulez.", marginX+5, y+11);
     }
     doc.setTextColor(26,159,212);
-    doc.text("Paiement accepte : " + (ENT.paiements || 'Liquide · Wero') + (ENT.mentionTVA ? '   |   ' + ENT.mentionTVA : ''), marginX+5, y+17);
+    const mention = tvaTaux > 0 ? (ENT.numTVA ? 'N° TVA ' + ENT.numTVA : '') : ENT.mentionTVA;
+    doc.text("Paiement accepte : " + (ENT.paiements || 'Liquide · Wero') + (mention ? '   |   ' + mention : ''), marginX+5, y+17);
 
     doc.setFillColor(22,25,35); doc.rect(0,282,W,15,'F');
     doc.setTextColor(26,159,212); doc.setFont('helvetica','bold'); doc.setFontSize(7);
@@ -2401,9 +2456,9 @@ function genFacture(clientId, entryId) {
     const client = clients[idx];
     const entry = (client.historique || []).find(e => e.id === entryId);
     if (!entry) return;
-    if (!entry.factureNum) { entry.factureNum = nextNumero('FAC'); saveClients(clients); }
+    if (!entry.factureNum) { entry.factureNum = nextNumero('FAC'); entry.tvaTaux = tvaEtat(todayStr()).taux; saveClients(clients); }
     const lignes = client.devis ? client.devis.lignes.filter(l => l.qty) : [];
-    const doc = buildPDF({ titre: 'Facture', client, lignes, total: entry.amount, isInvoice: true, num: entry.factureNum, datePrestation: entry.date, desc: entry.desc });
+    const doc = buildPDF({ titre: 'Facture', client, lignes, total: entry.amount, isInvoice: true, num: entry.factureNum, datePrestation: entry.date, desc: entry.desc, tvaTaux: entry.tvaTaux || 0 });
     const fname = 'facture-' + entry.factureNum + '-' + cslug(client) + '.pdf';
     const file = new File([doc.output('blob')], fname, { type: 'application/pdf' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
