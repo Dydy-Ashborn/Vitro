@@ -545,7 +545,7 @@
 
     <div class="time-box" id="time-box">
         <i class="fas fa-clock" style="font-size:1.1rem;color:var(--muted)"></i>
-        <div><div class="time-label">Durée estimée</div><div class="rate-check" id="rate-check"></div></div>
+        <div><div class="time-label">Durée (trajet compris)</div><div class="rate-check" id="rate-check"></div></div>
         <div class="time-value" id="time-value">0<span>min</span></div>
     </div>
 
@@ -571,7 +571,6 @@
             <div class="form-grid" style="padding:0">
                 <div class="form-group"><label class="form-label">Taux horaire (€/h)</label><input class="form-input" id="t-taux" type="number" min="0" step="1"></div>
                 <div class="form-group"><label class="form-label">Minimum passage (€)</label><input class="form-input" id="t-minimum" type="number" min="0" step="1"></div>
-                <div class="form-group"><label class="form-label">Installation (min)</label><input class="form-input" id="t-install" type="number" min="0" step="1"></div>
                 <div class="form-group"><label class="form-label">Intérieur (% du temps ext.)</label><input class="form-input" id="t-tempsInt" type="number" min="0" step="5"></div>
                 <div class="form-group"><label class="form-label">Grattage / très sale (+% temps)</label><input class="form-input" id="t-majSale" type="number" min="0" step="5"></div>
                 <div class="form-group"><label class="form-label">Hauteur (+% temps)</label><input class="form-input" id="t-majHaut" type="number" min="0" step="5"></div>
@@ -585,6 +584,8 @@
                 <div class="form-group"><label class="form-label">Conso (L/100 km)</label><input class="form-input" id="t-conso" type="number" min="0" step="0.1"></div>
                 <div class="form-group"><label class="form-label">Petit billet en plus (+%)</label><input class="form-input" id="t-margeRoute" type="number" min="0" step="10"></div>
                 <div class="form-group"><label class="form-label">Gratuit jusqu'à (km)</label><input class="form-input" id="t-kmGratuit" type="number" min="0" step="1"></div>
+                <div class="form-group"><label class="form-label">Temps de trajet facturé (% du taux)</label><input class="form-input" id="t-trajetPct" type="number" min="0" max="100" step="10"></div>
+                <div class="form-group"><label class="form-label">Vitesse moyenne (km/h)</label><input class="form-input" id="t-vitesse" type="number" min="10" step="5"></div>
             </div>
         </div>
         <div class="modal-footer" style="display:flex;gap:8px">
@@ -969,7 +970,7 @@ const VITRES = [
 const TYPES = VITRES.map(v => v.id);
 const VITRE = Object.fromEntries(VITRES.map(v => [v.id, v]));
 const TEMPS_DEFAUT = Object.fromEntries(VITRES.map(v => [v.id, v.temps]));
-const TARIF_DEFAUT = { taux: 38, minimum: 25, install: 10, tempsInt: 80, majSale: 50, majHaut: 30, escabeau: 3, remiseRec: 20, arrondi: 5, prixLitre: 2.05, conso: 8, margeRoute: 50, kmGratuit: 0, temps: { ...TEMPS_DEFAUT } };
+const TARIF_DEFAUT = { taux: 38, minimum: 25, tempsInt: 80, majSale: 50, majHaut: 30, escabeau: 3, remiseRec: 20, arrondi: 5, prixLitre: 2.05, conso: 8, margeRoute: 50, kmGratuit: 0, trajetPct: 50, vitesse: 50, temps: { ...TEMPS_DEFAUT } };
 const TARIF_KEY = 'vitro_tarif_horaire_v1';
 let TARIF = (() => {
     try {
@@ -1341,9 +1342,11 @@ function fmt(n) { return n.toFixed(2).replace('.', ',') + ' €'; }
 // Frais de déplacement : essence aller-retour + petit billet, arrondi à l'euro supérieur
 function fraisRoute(km) {
     const T = TARIF;
-    if (!km || km <= (T.kmGratuit || 0)) return { frais: 0, essence: 0 };
+    if (!km || km <= (T.kmGratuit || 0)) return { frais: 0, essence: 0, minutes: 0, temps: 0 };
     const essence = km * 2 * T.conso / 100 * T.prixLitre;
-    return { frais: Math.ceil(essence * (1 + T.margeRoute / 100) - 1e-9), essence };
+    const minutes = km * 2 / (T.vitesse || 50) * 60;
+    const temps = minutes / 60 * T.taux * (T.trajetPct || 0) / 100;
+    return { frais: Math.ceil(essence * (1 + T.margeRoute / 100) + temps - 1e-9), essence, minutes, temps };
 }
 
 // Calcule le devis à partir de l'état du calculateur
@@ -1353,7 +1356,7 @@ function computeDevis() {
     const nb = lignesV.reduce((n, l) => n + l.qty, 0);
     const sale = lignesV.some(l => l.gratt);
     const km = Math.max(0, parseFloat(document.getElementById('km-input').value) || 0);
-    const { frais: route } = fraisRoute(km);
+    const { frais: route, minutes: routeMin } = fraisRoute(km);
     const rec = calcFreq !== 'ponctuel';
 
     const lignes = [];
@@ -1367,14 +1370,7 @@ function computeDevis() {
         if (l.haut) opts.push('en hauteur');
         lignes.push({ label: VITRE[l.type].label + ', ' + opts.join(', '), qty: l.qty, pu, sub, gratte: 0 });
     });
-    // Installation / rangement facturés au même taux
-    let hautSup = 0;
-    if (nb > 0 && T.install > 0) {
-        hautSup = prixMin(T.install); temps += T.install;
-        lignes.push({ label: 'Installation et rangement', qty: null, sub: hautSup, desc: 'Installation et rangement du matériel' });
-    }
-
-    const brut = base + hautSup;
+    const brut = base;
     const saleSup = prixMin(grattMin);
     if (saleSup > 0) { lignes.push({ label: 'Grattage, ' + nbGratt + ' vitre' + (nbGratt > 1 ? 's' : '') + ' (ce passage)', qty: null, sub: saleSup, desc: 'Grattage et nettoyage renforcé (premier passage)' }); temps += grattMin; }
 
@@ -1395,6 +1391,7 @@ function computeDevis() {
     if (minApplique) lignes.push({ label: 'Minimum par passage', qty: null, sub: T.minimum - avantArrondi, minimum: true });
     if (nb > 0 && arrondi > 0.004) lignes.push({ label: 'Arrondi au ' + (T.arrondi || 5) + ' €', qty: null, sub: arrondi, arrondi: true });
 
+    if (nb > 0) temps += routeMin;
     temps = Math.round(temps);
     return { nb, sale, grattMin, km, route, freq: calcFreq, lignes, total, totalRecurrent, temps, remise: 0 };
 }
@@ -1430,7 +1427,7 @@ function calc() {
     document.getElementById('route-amount-display').style.color = fr.frais > 0 ? 'var(--accent2)' : 'var(--accent)';
     document.getElementById('route-zone-label').textContent = !d.km ? 'Sur place — gratuit'
         : d.km <= T.kmGratuit ? d.km + ' km — gratuit (≤ ' + T.kmGratuit + ' km)'
-        : (d.km * 2) + ' km A/R · essence ≈ ' + fr.essence.toFixed(2).replace('.', ',') + ' €';
+        : (d.km * 2) + ' km A/R · ' + Math.round(fr.minutes) + ' min · essence ≈ ' + fr.essence.toFixed(2).replace('.', ',') + ' €' + (fr.temps ? ' + trajet ≈ ' + fr.temps.toFixed(2).replace('.', ',') + ' €' : '');
 
     const bd = document.getElementById('breakdown');
     if (d.nb === 0) { bd.style.display = 'none'; bd.innerHTML = ''; }
@@ -1616,7 +1613,7 @@ document.addEventListener('click', e => {
 
 
 // -- RÉGLAGES TARIFS ----------------------------------------
-const TARIF_FIELDS = ['taux', 'minimum', 'install', 'tempsInt', 'majSale', 'majHaut', 'escabeau', 'remiseRec', 'arrondi', 'prixLitre', 'conso', 'margeRoute', 'kmGratuit'];
+const TARIF_FIELDS = ['taux', 'minimum', 'tempsInt', 'majSale', 'majHaut', 'escabeau', 'remiseRec', 'arrondi', 'prixLitre', 'conso', 'margeRoute', 'kmGratuit', 'trajetPct', 'vitesse'];
 function fillTarifForm(t) {
     TARIF_FIELDS.forEach(k => document.getElementById('t-' + k).value = t[k]);
     TYPES.forEach(id => document.getElementById('tt-' + id).value = t.temps[id]);
@@ -1660,89 +1657,130 @@ function buildPDF({ titre, client, lignes, total, totalRecurrent, freq, isInvoic
     if (tvaTaux === undefined) tvaTaux = tvaEtat().taux;
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ unit: 'mm', format: 'a4' });
-    const W = 210, marginX = 20;
+    const W = 210, M = 18, R = W - M;
+    const ACC = [26, 159, 212], INK = [20, 28, 45], MUT = [120, 130, 150], LINE = [226, 231, 238], SOFT = [244, 248, 251];
+    const col = c => doc.setTextColor(c[0], c[1], c[2]);
+    const fill = c => doc.setFillColor(c[0], c[1], c[2]);
+    const draw = c => doc.setDrawColor(c[0], c[1], c[2]);
+    const font = (st, sz) => { doc.setFont('helvetica', st); doc.setFontSize(sz); };
+    const eurPdf = n => (Math.round(n * 100) / 100).toFixed(2).replace('.', ',') + ' EUR';
     const now = new Date();
-
-    doc.setFillColor(13,15,20); doc.rect(0,0,W,50,'F');
-    doc.addImage(LOGO_PDF,'PNG',marginX,6,36,36);
-    doc.setTextColor(255,255,255); doc.setFontSize(18); doc.setFont('helvetica','bold');
-    doc.text(ENT.nomCommercial || 'Vitro', marginX+42, 18);
-    doc.setTextColor(26,159,212); doc.setFontSize(11); doc.setFont('helvetica','normal');
-    doc.text('Nettoyage de vitres', marginX+42, 26);
-    doc.setFontSize(8); doc.setTextColor(107,117,148);
-    doc.text('Etabli le ' + now.toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'}), marginX+42, 33);
-    const emetteur = [ENT.nomEI ? ENT.nomEI + ' EI' : '', ENT.siret ? 'Siret ' + ENT.siret : ''].filter(Boolean).join(' · ');
-    if (emetteur) doc.text(emetteur, marginX+42, 38);
-    const contactEnt = [ENT.adresse, ENT.tel, ENT.email].filter(Boolean).join(' · ');
-    if (contactEnt) doc.text(contactEnt, marginX+42, 43);
     num = num || nextNumero(isInvoice ? 'FAC' : 'DEV');
-    doc.setTextColor(26,159,212); doc.setFontSize(9);
-    doc.text((isInvoice ? 'Facture ' : 'Devis ') + num, W-marginX, 18, {align:'right'});
 
-    let y = 58;
+    // Bandeau d'accent
+    fill(ACC); doc.rect(0, 0, W, 4, 'F');
+
+    // Émetteur (gauche)
+    doc.addImage(LOGO_PDF, 'PNG', M, 12, 30, 20);
+    col(INK); font('bold', 16); doc.text(ENT.nomCommercial || 'Vitro', M + 34, 20);
+    col(ACC); font('normal', 9); doc.text('Nettoyage de vitres', M + 34, 25.5);
+    col(MUT); font('normal', 7.5);
+    const em = [ENT.nomEI ? ENT.nomEI + ' EI' : '', ENT.siret ? 'Siret ' + ENT.siret : ''].filter(Boolean).join('  ·  ');
+    const em2 = [ENT.adresse, ENT.tel, ENT.email].filter(Boolean).join('  ·  ');
+    if (em) doc.text(em, M + 34, 30.5);
+    if (em2) doc.text(doc.splitTextToSize(em2, 80), M + 34, 34.5);
+
+    // Titre du document (droite)
+    col(INK); font('bold', 22); doc.text(isInvoice ? 'FACTURE' : 'DEVIS', R, 21, { align: 'right' });
+    col(ACC); font('bold', 9.5); doc.text('N° ' + num, R, 27.5, { align: 'right' });
+    col(MUT); font('normal', 8);
+    doc.text('Date : ' + now.toLocaleDateString('fr-FR'), R, 33, { align: 'right' });
+    if (!isInvoice) { const v = new Date(now); v.setDate(v.getDate() + 30); doc.text("Valable jusqu'au " + v.toLocaleDateString('fr-FR'), R, 37.5, { align: 'right' }); }
+    else if (datePrestation) doc.text('Prestation du ' + frDate(datePrestation), R, 37.5, { align: 'right' });
+
+    let y = 50;
+    // Bloc client
+    fill(SOFT); doc.roundedRect(M, y, R - M, 26, 2.5, 2.5, 'F');
+    col(MUT); font('bold', 7); doc.text(isInvoice ? 'FACTURÉ À' : 'CLIENT', M + 6, y + 7);
     if (client) {
-        doc.setFillColor(22,25,35); doc.roundedRect(marginX, y, W-marginX*2, 22, 3, 3, 'F');
-        doc.setTextColor(107,117,148); doc.setFontSize(8); doc.setFont('helvetica','normal');
-        doc.text('CLIENT', marginX+5, y+6);
-        doc.setTextColor(232,234,242); doc.setFontSize(10); doc.setFont('helvetica','bold');
-        doc.text(cname(client), marginX+5, y+13);
-        doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(107,117,148);
-        const sub = [client.boutique && client.prenom ? client.prenom : '', client.tel || '', client.email || ''].filter(Boolean).join(' · ');
-        if (sub) doc.text(sub, marginX+5, y+18);
-        if (client.adresse) doc.text(client.adresse, W-marginX-5, y+13, {align:'right'});
-        if (isInvoice && datePrestation) doc.text('Prestation du ' + frDate(datePrestation), W-marginX-5, y+18, {align:'right'});
-        else if (client.rdv) doc.text('RDV : ' + client.rdv.date.split('-').reverse().join('/') + ' a ' + client.rdv.heure, W-marginX-5, y+18, {align:'right'});
-        y += 30;
+        col(INK); font('bold', 11); doc.text(cname(client), M + 6, y + 14);
+        col(MUT); font('normal', 8);
+        const l1 = [client.boutique && client.prenom ? 'Contact : ' + client.prenom : '', client.tel || '', client.email || ''].filter(Boolean).join('  ·  ');
+        if (l1) doc.text(l1, M + 6, y + 19.5);
+        if (client.adresse) doc.text(doc.splitTextToSize(client.adresse, 70), R - 6, y + 14, { align: 'right' });
+        if (!isInvoice && client.rdv) doc.text('Intervention prévue le ' + frDate(client.rdv.date) + ' à ' + client.rdv.heure, R - 6, y + 19.5, { align: 'right' });
+    } else {
+        col(MUT); font('italic', 9); doc.text('................................................................', M + 6, y + 15);
     }
+    y += 34;
 
-    doc.setTextColor(13,15,20); doc.setFont('helvetica','bold'); doc.setFontSize(11);
-    doc.text(titre.toUpperCase() + ' — PRESTATION', marginX, y); y += 7;
-    doc.setDrawColor(220,225,232); doc.line(marginX, y, W-marginX, y); y += 6;
-    doc.setFontSize(9);
-    const items = (lignes || []).filter(l => l.qty || l.desc).map(l => l.qty ? ligneTxt(l) : l.desc);
-    if (desc && !items.includes(desc)) items.unshift(desc);
-    doc.setFont('helvetica','normal'); doc.setTextColor(60,70,90);
-    items.forEach(txt => { doc.text('•  ' + txt, marginX+2, y); y += 7; });
-    y += 2; doc.line(marginX, y, W-marginX, y); y += 6;
+    // Tableau des prestations (sans prix ligne à ligne)
+    fill(INK); doc.rect(M, y, R - M, 8, 'F');
+    doc.setTextColor(255, 255, 255); font('bold', 8);
+    doc.text('DÉSIGNATION', M + 5, y + 5.4);
+    doc.text('QTÉ', R - 5, y + 5.4, { align: 'right' });
+    y += 8;
+    const rows = [];
+    if (desc) rows.push([desc, '']);
+    (lignes || []).forEach(l => {
+        if (l.qty) { const t = l.label.replace(' (int. + ext.)', ''); if (!desc || t !== desc) rows.push([t, String(l.qty)]); }
+        else if (l.desc) rows.push([l.desc, '']);
+    });
+    font('normal', 9);
+    rows.forEach((r, i) => {
+        const txt = doc.splitTextToSize(r[0], R - M - 30);
+        const h = 4.5 * txt.length + 4;
+        if (i % 2 === 1) { fill(SOFT); doc.rect(M, y, R - M, h, 'F'); }
+        col(INK); doc.text(txt, M + 5, y + 5.6);
+        col(MUT); doc.text(r[1], R - 5, y + 5.6, { align: 'right' });
+        y += h;
+    });
+    draw(LINE); doc.setLineWidth(0.3); doc.line(M, y, R, y);
+    y += 8;
 
-    doc.setFillColor(13,15,20); doc.roundedRect(marginX,y,W-marginX*2,22,3,3,'F');
-    doc.setTextColor(107,117,148); doc.setFont('helvetica','normal'); doc.setFontSize(9);
+    // Totaux (droite)
+    const bx = W / 2 + 6, bw = R - bx;
+    const ligneTot = (k, v, yy) => { col(MUT); font('normal', 8.5); doc.text(k, bx + 5, yy); col(INK); doc.text(v, R - 5, yy, { align: 'right' }); };
     if (tvaTaux > 0) {
-        doc.text('Total HT : ' + e2(total).replace(' €', ' EUR') + '   ·   TVA ' + tvaTaux + ' % : ' + e2(ttc(total, tvaTaux) - total).replace(' €', ' EUR'), marginX+8, y+9);
-        doc.text(isInvoice ? 'TOTAL TTC A PAYER' : 'TOTAL TTC', marginX+8, y+16);
-        doc.setTextColor(26,159,212); doc.setFont('helvetica','bold'); doc.setFontSize(18);
-        doc.text(e2(ttc(total, tvaTaux)), W-marginX-8, y+15, {align:'right'}); y += 28;
-    } else {
-    doc.text(isInvoice ? 'TOTAL A PAYER' : (totalRecurrent && totalRecurrent !== total ? 'PREMIER PASSAGE' : 'PRIX DU PASSAGE'), marginX+8, y+14);
-    doc.setTextColor(26,159,212); doc.setFont('helvetica','bold'); doc.setFontSize(18);
-    doc.text(Math.round(total)+' €', W-marginX-8, y+15, {align:'right'}); y += 28;
+        ligneTot('Total HT', eurPdf(total), y + 2);
+        ligneTot('TVA ' + tvaTaux + ' %', eurPdf(ttc(total, tvaTaux) - total), y + 8);
+        y += 13;
     }
-
+    fill(ACC); doc.roundedRect(bx, y, bw, 15, 2.5, 2.5, 'F');
+    doc.setTextColor(255, 255, 255); font('bold', 9);
+    const lblTot = tvaTaux > 0 ? (isInvoice ? 'TOTAL TTC À PAYER' : 'TOTAL TTC') : (isInvoice ? 'TOTAL À PAYER' : (totalRecurrent && totalRecurrent !== total ? '1er PASSAGE' : totalRecurrent ? 'PAR PASSAGE' : 'TOTAL'));
+    doc.text(lblTot, bx + 5, y + 9.5);
+    font('bold', 15); doc.text(tvaTaux > 0 ? eurPdf(ttc(total, tvaTaux)) : Math.round(total) + ' EUR', R - 5, y + 10, { align: 'right' });
+    y += 15;
     if (!isInvoice && totalRecurrent) {
-        doc.setFillColor(232,246,252); doc.roundedRect(marginX,y,W-marginX*2,14,3,3,'F');
-        doc.setTextColor(13,32,64); doc.setFont('helvetica','bold'); doc.setFontSize(10);
-        doc.text('Passages suivants (' + (FREQ_LABELS[freq] || '').toLowerCase() + ') : ' + (tvaTaux > 0 ? e2(ttc(totalRecurrent, tvaTaux)) + ' TTC' : Math.round(totalRecurrent) + ' €'), marginX+6, y+9);
-        y += 20;
+        y += 6; col(INK); font('normal', 8.5);
+        const rec = tvaTaux > 0 ? eurPdf(ttc(totalRecurrent, tvaTaux)) + ' TTC' : Math.round(totalRecurrent) + ' EUR';
+        doc.text(totalRecurrent !== total ? 'Passages suivants (' + (FREQ_LABELS[freq] || '').toLowerCase() + ') : ' + rec : 'Fréquence : ' + (FREQ_LABELS[freq] || '').toLowerCase(), R, y, { align: 'right' });
     }
+    y += 12;
 
-    doc.setFillColor(245,247,250); doc.roundedRect(marginX,y,W-marginX*2,22,3,3,'F');
-    doc.setTextColor(107,117,148); doc.setFont('helvetica','normal'); doc.setFontSize(7.5);
+    // Conditions
+    col(INK); font('bold', 8.5); doc.text('Conditions', M, y); y += 5;
+    col(MUT); font('normal', 8);
+    const cond = [];
     if (isInvoice) {
-        doc.text("Reglement a reception de facture. Pas d'escompte pour paiement anticipe.", marginX+5, y+6);
-        doc.text(client && client.type === 'pro' ? "Retard : penalites au taux legal x3 + indemnite forfaitaire de recouvrement de 40 EUR." : "Merci de votre confiance - " + (ENT.nomCommercial || 'Vitro') + ".", marginX+5, y+11);
+        cond.push("Règlement à réception de facture. Pas d'escompte pour paiement anticipé.");
+        if (client && client.type === 'pro') cond.push('En cas de retard : pénalités au taux d\'intérêt légal x3 et indemnité forfaitaire de recouvrement de 40 EUR.');
     } else {
-        doc.text("Devis valable 30 jours. Passages avant l'ouverture possibles.", marginX+5, y+6);
-        doc.text("Sans engagement : le passage regulier s'arrete quand vous voulez.", marginX+5, y+11);
+        cond.push('Devis valable 30 jours. Prix forfaitaire pour les prestations décrites ci-dessus.');
+        if (totalRecurrent) cond.push("Passage régulier sans engagement : il s'arrête quand vous le souhaitez.");
     }
-    doc.setTextColor(26,159,212);
-    const mention = tvaTaux > 0 ? (ENT.numTVA ? 'N° TVA ' + ENT.numTVA : '') : ENT.mentionTVA;
-    doc.text("Paiement accepte : " + (ENT.paiements || 'Liquide · Wero') + (mention ? '   |   ' + mention : ''), marginX+5, y+17);
+    cond.push('Moyens de paiement : ' + (ENT.paiements || 'Liquide · Wero'));
+    const mention = tvaTaux > 0 ? (ENT.numTVA ? 'N° TVA intracommunautaire : ' + ENT.numTVA : '') : ENT.mentionTVA;
+    if (mention) cond.push(mention);
+    cond.forEach(c => { const t = doc.splitTextToSize(c, R - M); doc.text(t, M, y); y += 4.2 * t.length + 0.8; });
 
-    doc.setFillColor(22,25,35); doc.rect(0,282,W,15,'F');
-    doc.setTextColor(26,159,212); doc.setFont('helvetica','bold'); doc.setFontSize(7);
-    doc.text([(ENT.nomCommercial || 'Vitro') + ' - Nettoyage de vitres', ENT.nomEI ? ENT.nomEI + ' EI' : '', ENT.siret ? 'Siret ' + ENT.siret : ''].filter(Boolean).join(' · '), marginX, 290);
-    doc.setTextColor(107,117,148); doc.setFont('helvetica','normal');
-    doc.text(num, W-marginX, 290, {align:'right'});
+    // Bon pour accord (devis)
+    if (!isInvoice) {
+        y += 6;
+        draw(LINE); doc.setLineWidth(0.4); doc.roundedRect(bx, y, bw, 30, 2.5, 2.5, 'S');
+        col(MUT); font('normal', 7.5);
+        doc.text('Bon pour accord — date et signature', bx + 5, y + 6);
+        doc.text('du client :', bx + 5, y + 10);
+    } else {
+        y += 6; col(ACC); font('bold', 9); doc.text('Merci de votre confiance !', M, y);
+    }
+
+    // Pied de page légal
+    draw(LINE); doc.setLineWidth(0.3); doc.line(M, 284, R, 284);
+    col(MUT); font('normal', 7);
+    doc.text([(ENT.nomCommercial || 'Vitro') + ' - Nettoyage de vitres', ENT.nomEI ? ENT.nomEI + ' EI' : '', ENT.siret ? 'Siret ' + ENT.siret : '', tvaTaux > 0 ? '' : ENT.mentionTVA].filter(Boolean).join('  ·  '), W / 2, 289, { align: 'center' });
+    doc.text(num, R, 293, { align: 'right' });
     doc._num = num;
     return doc;
 }
