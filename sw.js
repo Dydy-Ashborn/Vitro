@@ -1,4 +1,4 @@
-const CACHE = 'vitro-v4';
+const CACHE = 'vitro-v5';
 
 self.addEventListener('install', e => {
     e.waitUntil(
