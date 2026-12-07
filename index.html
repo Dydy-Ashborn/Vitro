@@ -250,6 +250,15 @@
         .ics-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; }
         .ics-label { font-size: 0.82rem; font-weight: 600; }
         .ics-sub { font-size: 0.68rem; font-family: 'DM Mono', monospace; color: var(--muted); margin-top: 2px; }
+        .vline { padding: 12px 24px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
+        .vline-top { display: flex; gap: 8px; align-items: center; }
+        .vline-select { flex: 1; min-width: 0; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; color: var(--text); font-family: 'Syne', sans-serif; font-size: 0.85rem; outline: none; }
+        .vline-del { background: none; border: none; color: var(--muted); font-size: 0.9rem; padding: 6px; cursor: pointer; }
+        .vline-opts { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+        .chip { padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface2); color: var(--muted); font-family: 'DM Mono', monospace; font-size: 0.7rem; cursor: pointer; user-select: none; touch-action: manipulation; }
+        .chip.on { border-color: rgba(26,159,212,0.45); background: rgba(26,159,212,0.15); color: var(--accent); }
+        .vline-price { margin-left: auto; font-family: 'DM Mono', monospace; font-size: 0.72rem; color: var(--muted); text-align: right; }
+        .btn-add-line { margin: 12px 24px; width: calc(100% - 48px); padding: 11px; border-radius: 10px; border: 1px dashed rgba(26,159,212,0.45); background: rgba(26,159,212,0.06); color: var(--accent); font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
         .toggle-wrap { position: relative; width: 42px; height: 24px; flex-shrink: 0; }
         .toggle-wrap input { opacity: 0; width: 0; height: 0; position: absolute; }
         .toggle-slider { position: absolute; inset: 0; background: var(--surface2); border: 1px solid var(--border); border-radius: 24px; cursor: pointer; transition: all 0.2s; }
@@ -452,20 +461,10 @@
 <div class="calc-page-inner">
 <div class="card">
 
-    <div class="section-label">Vitres — compte les faces</div>
-    <div style="padding: 4px 24px 8px; font-size: 0.65rem; font-family: 'DM Mono', monospace; color: var(--muted);" id="types-hint">Extérieur et intérieur à part · prix = temps × taux horaire</div>
+    <div class="section-label">Vitres</div>
+    <div style="padding: 4px 24px 8px; font-size: 0.65rem; font-family: 'DM Mono', monospace; color: var(--muted);" id="types-hint">Une ligne par groupe de vitres identiques</div>
     <div id="types-list"></div>
-
-    <div class="section-label">Options</div>
-    <div class="row">
-        <div class="row-top">
-            <div class="label-group">
-                <div class="label-title">Très sale <span style="font-size:0.68rem;color:var(--muted);font-weight:400">(1er passage, travaux)</span></div>
-                <div class="label-price" id="lp-sale">+30 % · ce passage seulement</div>
-            </div>
-            <label class="toggle-wrap"><input type="checkbox" id="opt-sale" onchange="calc()"><span class="toggle-slider"></span></label>
-        </div>
-    </div>
+    <button class="btn-add-line" onclick="addLigne()"><i class="fas fa-plus"></i> Ajouter des vitres</button>
 
     <div class="recurrent-row" style="flex-direction:column;align-items:stretch;gap:10px">
         <div class="label-group">
@@ -543,7 +542,9 @@
                 <div class="form-group"><label class="form-label">Minimum passage (€)</label><input class="form-input" id="t-minimum" type="number" min="0" step="1"></div>
                 <div class="form-group"><label class="form-label">Installation (min)</label><input class="form-input" id="t-install" type="number" min="0" step="1"></div>
                 <div class="form-group"><label class="form-label">Intérieur (% du temps ext.)</label><input class="form-input" id="t-tempsInt" type="number" min="0" step="5"></div>
-                <div class="form-group"><label class="form-label">Très sale (+%)</label><input class="form-input" id="t-majSale" type="number" min="0" step="5"></div>
+                <div class="form-group"><label class="form-label">Grattage / très sale (+% temps)</label><input class="form-input" id="t-majSale" type="number" min="0" step="5"></div>
+                <div class="form-group"><label class="form-label">Hauteur (+% temps)</label><input class="form-input" id="t-majHaut" type="number" min="0" step="5"></div>
+                <div class="form-group"><label class="form-label">Escabeau (min par face)</label><input class="form-input" id="t-escabeau" type="number" min="0" step="0.5"></div>
                 <div class="form-group"><label class="form-label">Remise récurrent (−%)</label><input class="form-input" id="t-remiseRec" type="number" min="0" max="90" step="5"></div>
                 <div class="form-group"><label class="form-label">Arrondi (€)</label><input class="form-input" id="t-arrondi" type="number" min="1" step="1"></div>
                 <div class="form-group" style="grid-column:1/-1;margin-top:6px"><label class="form-label" style="color:var(--accent)">Temps par face extérieure (min)</label></div>
@@ -862,7 +863,6 @@ const VITRES = [
     { id: 'baie',       label: 'Baie vitrée',            hint: 'par vantail',              temps: 12 },
     { id: 'vitrine',    label: 'Vitrine',                hint: 'panneau boutique 2–4 m²',  temps: 8 },
     { id: 'grandeVit',  label: 'Grande vitrine',         hint: '> 4 m²',                   temps: 12 },
-    { id: 'haute',      label: 'Vitre haute',            hint: 'escabeau / échelle',       temps: 10 },
     { id: 'veranda',    label: 'Véranda',                hint: 'par panneau',              temps: 6 },
     { id: 'miroir',     label: 'Miroir',                 hint: '',                         temps: 2 },
     { id: 'douche',     label: 'Paroi de douche',        hint: '',                         temps: 8 },
@@ -870,7 +870,7 @@ const VITRES = [
 const TYPES = VITRES.map(v => v.id);
 const VITRE = Object.fromEntries(VITRES.map(v => [v.id, v]));
 const TEMPS_DEFAUT = Object.fromEntries(VITRES.map(v => [v.id, v.temps]));
-const TARIF_DEFAUT = { taux: 38, minimum: 25, install: 10, tempsInt: 80, majSale: 30, remiseRec: 20, arrondi: 5, prixLitre: 2.05, conso: 8, margeRoute: 50, kmGratuit: 0, temps: { ...TEMPS_DEFAUT } };
+const TARIF_DEFAUT = { taux: 38, minimum: 25, install: 10, tempsInt: 80, majSale: 50, majHaut: 30, escabeau: 3, remiseRec: 20, arrondi: 5, prixLitre: 2.05, conso: 8, margeRoute: 50, kmGratuit: 0, temps: { ...TEMPS_DEFAUT } };
 const TARIF_KEY = 'vitro_tarif_horaire_v1';
 let TARIF = (() => {
     try {
@@ -878,33 +878,56 @@ let TARIF = (() => {
         // Reprend les réglages de déplacement de l'ancienne grille si présents
         const old = JSON.parse(localStorage.getItem('vitro_tarif_boutique_v2')) || {};
         const keep = {};
-        ['prixLitre', 'conso', 'margeRoute', 'kmGratuit', 'majSale', 'remiseRec', 'arrondi'].forEach(k => { if (old[k] !== undefined) keep[k] = old[k]; });
+        ['prixLitre', 'conso', 'margeRoute', 'kmGratuit', 'remiseRec', 'arrondi'].forEach(k => { if (old[k] !== undefined) keep[k] = old[k]; });
         return { ...TARIF_DEFAUT, ...keep, ...saved, temps: { ...TEMPS_DEFAUT, ...(saved.temps || {}) } };
     } catch { return { ...TARIF_DEFAUT, temps: { ...TEMPS_DEFAUT } }; }
 })();
 const prixMin = min => min / 60 * TARIF.taux;
 
+// Lignes du calculateur : un groupe de vitres identiques
+let LIGNES = [];
+const nouvelleLigne = () => ({ type: 'fenetre', qty: 1, deuxFaces: true, haut: false, gratt: false });
+// Minutes pour UNE vitre de la ligne (hors grattage) + supplément grattage
+function tempsLigne(l, T) {
+    const faces = l.deuxFaces ? 2 : 1;
+    let nettoyage = T.temps[l.type] * (1 + (l.deuxFaces ? T.tempsInt / 100 : 0));
+    if (l.haut) nettoyage *= 1 + T.majHaut / 100;
+    const escabeau = l.haut ? T.escabeau * faces : 0;
+    const gratt = l.gratt ? nettoyage * T.majSale / 100 : 0;
+    return { base: nettoyage + escabeau, gratt };
+}
 function renderTypes() {
-    document.getElementById('types-list').innerHTML = VITRES.map(v => `
-    <div class="row">
-        <div class="row-top">
-            <div class="label-group">
-                <div class="label-title">${v.label}${v.hint ? ` <span style="font-size:0.68rem;color:var(--muted);font-weight:400">(${v.hint})</span>` : ''}</div>
-                <div class="label-price" id="lp-${v.id}"></div>
-            </div>
+    const opts = VITRES.map(v => `<option value="${v.id}">${v.label}</option>`).join('');
+    document.getElementById('types-list').innerHTML = LIGNES.map((l, i) => `
+    <div class="vline">
+        <div class="vline-top">
+            <select class="vline-select" onchange="setLigne(${i},'type',this.value)">${opts.replace(`value="${l.type}"`, `value="${l.type}" selected`)}</select>
+            <div class="stepper"><button onclick="stepLigne(${i},-1)">−</button><input type="number" value="${l.qty}" min="1" inputmode="numeric" oninput="setLigne(${i},'qty',this.value,true)"><button onclick="stepLigne(${i},1)">+</button></div>
+            <button class="vline-del" onclick="delLigne(${i})" title="Supprimer"><i class="fas fa-trash"></i></button>
         </div>
-        <div class="face-row">
-            <div class="face"><span class="face-lbl">Ext.</span>
-                <div class="stepper"><button onclick="step('${v.id}',-1)">−</button><input type="number" id="qty-${v.id}" value="0" min="0" inputmode="numeric" oninput="calc()"><button onclick="step('${v.id}',1)">+</button></div>
-            </div>
-            <div class="face"><span class="face-lbl">Int.</span>
-                <div class="stepper"><button onclick="step('int-${v.id}',-1)">−</button><input type="number" id="qty-int-${v.id}" value="0" min="0" inputmode="numeric" oninput="calc()"><button onclick="step('int-${v.id}',1)">+</button></div>
-            </div>
+        <div class="vline-opts">
+            <span class="chip${l.deuxFaces ? ' on' : ''}" onclick="toggleLigne(${i},'deuxFaces')">2 faces</span>
+            <span class="chip${l.haut ? ' on' : ''}" onclick="toggleLigne(${i},'haut')">Hauteur</span>
+            <span class="chip${l.gratt ? ' on' : ''}" onclick="toggleLigne(${i},'gratt')">Grattage</span>
+            <span class="vline-price" id="lp-l${i}"></span>
         </div>
     </div>`).join('');
+}
+function addLigne() { LIGNES.push(nouvelleLigne()); renderTypes(); calc(); }
+function delLigne(i) { LIGNES.splice(i, 1); renderTypes(); calc(); }
+function toggleLigne(i, k) { LIGNES[i][k] = !LIGNES[i][k]; renderTypes(); calc(); }
+function stepLigne(i, d) { LIGNES[i].qty = Math.max(1, LIGNES[i].qty + d); renderTypes(); calc(); }
+function setLigne(i, k, v, noRender) {
+    LIGNES[i][k] = k === 'qty' ? Math.max(0, parseInt(v) || 0) : v;
+    if (!noRender) renderTypes();
+    calc();
+}
+function renderTempsGrid() {
     document.getElementById('t-temps-grid').innerHTML = VITRES.map(v =>
         `<div class="form-group"><label class="form-label">${v.label}</label><input class="form-input" id="tt-${v.id}" type="number" min="0" step="0.5"></div>`).join('');
 }
+renderTempsGrid();
+LIGNES.push(nouvelleLigne());
 renderTypes();
 const FREQ_LABELS = { ponctuel: 'Une fois', mensuel: 'Mensuel', '2sem': 'Toutes les 2 semaines' };
 let calcFreq = 'ponctuel';
@@ -1074,33 +1097,23 @@ function fraisRoute(km) {
 // Calcule le devis à partir de l'état du calculateur
 function computeDevis() {
     const T = TARIF;
-    const ext = {}, int = {};
-    TYPES.forEach(id => {
-        ext[id] = Math.max(0, parseInt(document.getElementById('qty-' + id).value) || 0);
-        int[id] = Math.max(0, parseInt(document.getElementById('qty-int-' + id).value) || 0);
-    });
-    const nb = TYPES.reduce((n, id) => n + ext[id] + int[id], 0);
-    const sale = document.getElementById('opt-sale').checked;
+    const lignesV = LIGNES.filter(l => l.qty > 0);
+    const nb = lignesV.reduce((n, l) => n + l.qty, 0);
+    const sale = lignesV.some(l => l.gratt);
     const km = Math.max(0, parseFloat(document.getElementById('km-input').value) || 0);
     const { frais: route } = fraisRoute(km);
     const rec = calcFreq !== 'ponctuel';
-    const fInt = T.tempsInt / 100;
 
     const lignes = [];
-    let base = 0, temps = 0;
-    TYPES.forEach(id => {
-        if (ext[id]) {
-            const t = T.temps[id], pu = prixMin(t), sub = ext[id] * pu;
-            base += sub; temps += ext[id] * t;
-            lignes.push({ label: VITRE[id].label + ' — ext.', qty: ext[id], pu, sub, gratte: 0 });
-        }
-    });
-    TYPES.forEach(id => {
-        if (int[id]) {
-            const t = T.temps[id] * fInt, pu = prixMin(t), sub = int[id] * pu;
-            base += sub; temps += int[id] * t;
-            lignes.push({ label: VITRE[id].label + ' — int.', qty: int[id], pu, sub, gratte: 0 });
-        }
+    let base = 0, temps = 0, grattMin = 0, nbGratt = 0;
+    lignesV.forEach(l => {
+        const t = tempsLigne(l, T);
+        const pu = prixMin(t.base), sub = l.qty * pu;
+        base += sub; temps += l.qty * t.base;
+        if (l.gratt) { grattMin += l.qty * t.gratt; nbGratt += l.qty; }
+        const opts = [l.deuxFaces ? '2 faces' : '1 face'];
+        if (l.haut) opts.push('en hauteur');
+        lignes.push({ label: VITRE[l.type].label + ', ' + opts.join(', '), qty: l.qty, pu, sub, gratte: 0 });
     });
     // Installation / rangement facturés au même taux
     let hautSup = 0;
@@ -1110,8 +1123,8 @@ function computeDevis() {
     }
 
     const brut = base + hautSup;
-    const saleSup = sale ? brut * T.majSale / 100 : 0;
-    if (saleSup > 0) { lignes.push({ label: 'Très sale, ce passage (+' + T.majSale + ' %)', qty: null, sub: saleSup, desc: 'Nettoyage renforcé (premier passage)' }); temps *= 1 + T.majSale / 100; }
+    const saleSup = prixMin(grattMin);
+    if (saleSup > 0) { lignes.push({ label: 'Grattage, ' + nbGratt + ' vitre' + (nbGratt > 1 ? 's' : '') + ' (ce passage)', qty: null, sub: saleSup, desc: 'Grattage et nettoyage renforcé (premier passage)' }); temps += grattMin; }
 
     const fRec = rec ? 1 - T.remiseRec / 100 : 1;
     const remise = rec ? -(brut + saleSup) * T.remiseRec / 100 : 0;
@@ -1131,7 +1144,7 @@ function computeDevis() {
     if (nb > 0 && arrondi > 0.004) lignes.push({ label: 'Arrondi au ' + (T.arrondi || 5) + ' €', qty: null, sub: arrondi, arrondi: true });
 
     temps = Math.round(temps);
-    return { nb, ext, int, sale, km, route, freq: calcFreq, lignes, total, totalRecurrent, temps, remise: 0 };
+    return { nb, sale, grattMin, km, route, freq: calcFreq, lignes, total, totalRecurrent, temps, remise: 0 };
 }
 
 function calc() {
@@ -1176,6 +1189,12 @@ function calc() {
         }).join('');
     }
     document.getElementById('btn-pdf').disabled = d.nb === 0;
+    LIGNES.forEach((l, i) => {
+        const el = document.getElementById('lp-l' + i);
+        if (!el) return;
+        const t = tempsLigne(l, T), min = l.qty * (t.base + t.gratt);
+        el.textContent = Math.round(min) + ' min · ' + fmt(prixMin(min));
+    });
 
     // Temps + contrôle du taux horaire
     const timeBox = document.getElementById('time-box');
@@ -1184,7 +1203,7 @@ function calc() {
         const h = Math.floor(d.temps / 60), m = d.temps % 60;
         document.getElementById('time-value').innerHTML = h > 0 ? `${h}<span>h</span>${m > 0 ? ' ' + m + '<span>min</span>' : ''}` : `${m}<span>min</span>`;
         const ref = d.totalRecurrent !== null ? d.totalRecurrent : d.total;
-        const tempsRef = d.sale ? d.temps / (1 + T.majSale / 100) : d.temps;
+        const tempsRef = d.temps - (d.grattMin || 0);
         const tauxReel = tempsRef > 0 ? Math.round(ref / (tempsRef / 60)) : 0;
         const rc = document.getElementById('rate-check');
         rc.textContent = '≈ ' + tauxReel + ' €/h réel (base ' + T.taux + ' €/h)';
@@ -1343,7 +1362,7 @@ document.addEventListener('click', e => {
 
 
 // -- RÉGLAGES TARIFS ----------------------------------------
-const TARIF_FIELDS = ['taux', 'minimum', 'install', 'tempsInt', 'majSale', 'remiseRec', 'arrondi', 'prixLitre', 'conso', 'margeRoute', 'kmGratuit'];
+const TARIF_FIELDS = ['taux', 'minimum', 'install', 'tempsInt', 'majSale', 'majHaut', 'escabeau', 'remiseRec', 'arrondi', 'prixLitre', 'conso', 'margeRoute', 'kmGratuit'];
 function fillTarifForm(t) {
     TARIF_FIELDS.forEach(k => document.getElementById('t-' + k).value = t[k]);
     TYPES.forEach(id => document.getElementById('tt-' + id).value = t.temps[id]);
@@ -1371,19 +1390,12 @@ function saveTarif() {
     showToast('Tarifs enregistrés', 'success');
 }
 function updatePriceLabels() {
-    const e = n => (Math.round(n * 100) / 100).toFixed(2).replace('.', ',') + ' €';
-    TYPES.forEach(id => {
-        const t = TARIF.temps[id], ti = t * TARIF.tempsInt / 100;
-        document.getElementById('lp-' + id).textContent = 'ext. ' + e(prixMin(t)) + ' · int. ' + e(prixMin(ti)) + ' · ' + t + ' min';
-    });
-    document.getElementById('lp-sale').textContent = '+' + TARIF.majSale + ' % · ce passage seulement';
-    document.getElementById('types-hint').textContent = 'Extérieur et intérieur à part · ' + TARIF.taux + ' €/h';
+    document.getElementById('types-hint').textContent = 'Une ligne par groupe de vitres identiques · ' + TARIF.taux + ' €/h';
 }
 document.addEventListener('DOMContentLoaded', () => { updatePriceLabels(); calc(); });
 
 function resetCalc() {
-    TYPES.forEach(id => { document.getElementById('qty-' + id).value = 0; document.getElementById('qty-int-' + id).value = 0; });
-    document.getElementById('opt-sale').checked = false;
+    LIGNES = [nouvelleLigne()]; renderTypes();
     document.getElementById('km-input').value = 0;
     document.getElementById('ville-input').value = '';
     setFreq('ponctuel');
