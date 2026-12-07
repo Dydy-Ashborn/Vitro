@@ -264,10 +264,10 @@
         .vline-select i { color: var(--muted); font-size: 0.7rem; }
         .picker-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 300; display: none; align-items: flex-end; justify-content: center; }
         .picker-overlay.open { display: flex; }
-        .picker { background: var(--surface); width: 100%; max-width: 600px; border-radius: 18px 18px 0 0; padding: 14px 16px calc(16px + env(safe-area-inset-bottom, 0px)); max-height: 75vh; display: flex; flex-direction: column; gap: 10px; }
+        .picker { background: var(--surface); width: 100%; max-width: 600px; border-radius: 18px 18px 0 0; padding: 14px 16px calc(16px + env(safe-area-inset-bottom, 0px)); max-height: 80vh; max-height: 80dvh; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
         .picker-head { display: flex; justify-content: space-between; align-items: center; }
         .picker-title { font-weight: 800; font-size: 0.95rem; }
-        .picker-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; overflow-y: auto; }
+        .picker-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; overflow-y: auto; min-height: 0; flex: 1 1 auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding-bottom: 4px; }
         .picker-opt { padding: 12px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); font-family: 'Syne', sans-serif; font-size: 0.82rem; font-weight: 700; text-align: left; cursor: pointer; }
         .picker-opt small { display: block; font-family: 'DM Mono', monospace; font-weight: 400; font-size: 0.62rem; color: var(--muted); margin-top: 3px; }
         .picker-opt.on { border-color: rgba(26,159,212,0.5); background: rgba(26,159,212,0.15); color: var(--accent); }
