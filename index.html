@@ -321,9 +321,13 @@
 
 
         /* MODAL */
-        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 200; display: none; align-items: flex-end; justify-content: center; padding: 0; }
         .modal-overlay.open { display: flex; }
-        .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 420px; overflow: hidden; }
+        .modal { background: var(--surface); border: none; border-radius: 18px 18px 0 0; width: 100%; max-width: 600px; max-height: 85vh !important; max-height: 85dvh !important; overflow-y: auto !important; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-bottom: env(safe-area-inset-bottom, 0px); animation: sheetUp 0.22s ease-out; }
+        .modal::before { content: ''; display: block; width: 36px; height: 4px; background: rgba(255,255,255,0.15); border-radius: 2px; margin: 10px auto 0; }
+        .modal-header { position: sticky; top: 0; z-index: 2; background: var(--surface); }
+        .modal-footer { position: sticky; bottom: 0; z-index: 2; background: var(--surface); padding-top: 12px !important; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important; }
+        @keyframes sheetUp { from { transform: translateY(40px); opacity: 0.4; } to { transform: none; opacity: 1; } }
         .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--border); }
         .modal-title { font-size: 0.95rem; font-weight: 800; }
         .modal-close { background: none; border: none; color: var(--muted); font-size: 1.2rem; cursor: pointer; padding: 4px; }
@@ -453,14 +457,15 @@
         .btn-modal-back { padding: 12px 16px; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; color: var(--muted); font-family: 'Syne', sans-serif; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
 
         /* CONFIRM MODAL */
-        .confirm-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 300; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .confirm-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 300; display: none; align-items: flex-end; justify-content: center; padding: 0; }
         .confirm-modal-overlay.open { display: flex; }
-        .confirm-modal { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 320px; overflow: hidden; }
+        .confirm-modal { background: var(--surface); border-radius: 18px 18px 0 0; width: 100%; max-width: 600px; overflow: hidden; padding-bottom: env(safe-area-inset-bottom, 0px); animation: sheetUp 0.22s ease-out; }
+        .confirm-modal::before { content: ''; display: block; width: 36px; height: 4px; background: rgba(255,255,255,0.15); border-radius: 2px; margin: 10px auto 0; }
         .confirm-modal-body { padding: 24px 20px 16px; text-align: center; }
         .confirm-modal-icon { font-size: 2rem; margin-bottom: 12px; }
         .confirm-modal-title { font-size: 1rem; font-weight: 800; color: var(--text); margin-bottom: 6px; }
         .confirm-modal-msg { font-size: 0.82rem; font-family: 'DM Mono', monospace; color: var(--muted); line-height: 1.5; }
-        .confirm-modal-actions { display: flex; gap: 8px; padding: 0 16px 16px; }
+        .confirm-modal-actions { display: flex; gap: 8px; padding: 0 16px calc(16px + env(safe-area-inset-bottom, 0px)); }
         .confirm-btn-cancel { flex: 1; padding: 11px; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; color: var(--muted); font-family: 'Syne', sans-serif; font-size: 0.85rem; font-weight: 700; cursor: pointer; transition: all 0.15s; }
         .confirm-btn-cancel:hover { color: var(--text); border-color: rgba(255,255,255,0.15); }
         .confirm-btn-confirm { flex: 1; padding: 11px; background: rgba(240,106,74,0.15); border: 1px solid rgba(240,106,74,0.35); border-radius: 10px; color: var(--danger); font-family: 'Syne', sans-serif; font-size: 0.85rem; font-weight: 700; cursor: pointer; transition: all 0.15s; }
@@ -476,9 +481,10 @@
         .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 0.8rem; pointer-events: none; }
 
         /* CLIENT DETAIL MODAL */
-        .client-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 200; display: none; align-items: flex-end; justify-content: center; }
+        .client-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 200; display: none; align-items: flex-end; justify-content: center; }
         .client-modal-overlay.open { display: flex; }
-        .client-modal { background: var(--surface); border-radius: 20px 20px 0 0; width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto; padding-bottom: env(safe-area-inset-bottom, 16px); }
+        .client-modal { background: var(--surface); border-radius: 18px 18px 0 0; width: 100%; max-width: 600px; max-height: 85vh; max-height: 85dvh; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-bottom: env(safe-area-inset-bottom, 16px); animation: sheetUp 0.22s ease-out; }
+        .client-modal-header { position: sticky; top: 0; z-index: 2; background: var(--surface); }
         .client-modal-handle { width: 36px; height: 4px; background: rgba(255,255,255,0.15); border-radius: 2px; margin: 12px auto 0; }
         .client-modal-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 12px; border-bottom: 1px solid var(--border); }
         .client-modal-name { font-size: 1.1rem; font-weight: 800; color: var(--text); }
@@ -2674,6 +2680,21 @@ if (window._fbAvailable) {
         }
     });
 }
+
+// -- FENÊTRES DU BAS : fermeture en tapant à côté ------------
+const SHEET_CLOSE = {
+    'tarif-modal': () => closeTarifModal(), 'new-client-modal': () => closeNewClientModal(), 'edit-modal': () => closeModal(),
+    'history-modal': () => closeHistoryModal(), 'passage-modal': () => closePassageModal(), 'confirm-modal': () => closeConfirm(),
+    'ent-modal': () => closeEntModal(), 'client-detail-modal': () => closeClientModal()
+};
+Object.entries(SHEET_CLOSE).forEach(([id, fn]) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('click', e => { if (e.target === el) fn(); });
+});
+new MutationObserver(() => {
+    const open = document.querySelector('.modal-overlay.open, .confirm-modal-overlay.open, .client-modal-overlay.open, .picker-overlay.open');
+    document.body.style.overflow = open ? 'hidden' : '';
+}).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
 
 // -- PWA SERVICE WORKER -----------------------------------
 if ('serviceWorker' in navigator) {
