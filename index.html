@@ -568,20 +568,20 @@
 <div class="clients-layout">
 
     <button class="add-client-btn" onclick="openNewClientModal()">
-        <i class="fas fa-store"></i> Ajouter une boutique
+        <i class="fas fa-user-plus"></i> Ajouter un client
     </button>
 
 <!-- NEW CLIENT MODAL -->
 <div class="modal-overlay" id="new-client-modal">
     <div class="modal" style="max-height:90vh;overflow-y:auto">
         <div class="modal-header">
-            <div class="modal-title">Nouvelle boutique</div>
+            <div class="modal-title">Nouveau client</div>
             <button class="modal-close" onclick="closeNewClientModal()"><i class="fas fa-xmark"></i></button>
         </div>
         <div style="padding:16px 20px;display:flex;flex-direction:column;gap:12px">
             <div class="form-grid" style="padding:0">
-                <div class="form-group" style="grid-column:1/-1"><label class="form-label">Nom de la boutique</label><input class="form-input" id="f-boutique" type="text" placeholder="Salon de tatouage, boulangerie..."></div>
-                <div class="form-group"><label class="form-label">Gérant</label><input class="form-input" id="f-gerant" type="text" placeholder="Prénom"></div>
+                <div class="form-group" style="grid-column:1/-1"><label class="form-label">Nom du client</label><input class="form-input" id="f-boutique" type="text" placeholder="Mme Martin, boulangerie, agence..."></div>
+                <div class="form-group"><label class="form-label">Contact</label><input class="form-input" id="f-gerant" type="text" placeholder="Prénom"></div>
                 <div class="form-group"><label class="form-label">Téléphone</label><input class="form-input" id="f-tel" type="tel" placeholder="06 12 34 56 78"></div>
                 <div class="form-group" style="grid-column:1/-1"><label class="form-label">Adresse</label><input class="form-input" id="f-adresse" type="text" placeholder="12 rue du Mont-Blanc, Sallanches"></div>
                 <div class="form-group" style="grid-column:1/-1"><label class="form-label">Fréquence</label>
@@ -617,10 +617,10 @@
     </div>
 </div>
 
-    <div class="clients-section-label" style="margin-top:8px">Mes boutiques</div>
+    <div class="clients-section-label" style="margin-top:8px">Mes clients</div>
     <div class="search-bar">
         <i class="fas fa-magnifying-glass search-icon"></i>
-        <input type="text" class="search-input" id="client-search" placeholder="Rechercher une boutique, une rue..." oninput="renderClients()">
+        <input type="text" class="search-input" id="client-search" placeholder="Rechercher un client, une rue..." oninput="renderClients()">
     </div>
     <div id="client-list"  style="display:flex;flex-direction:column;gap:10px"></div>
 
@@ -655,7 +655,7 @@
             <div class="stat-sub" id="dash-attente-sub">à encaisser</div>
         </div>
         <div class="stat-card">
-            <div class="stat-label">Boutiques</div>
+            <div class="stat-label">Clients</div>
             <div class="stat-value" id="dash-clients">0</div>
             <div class="stat-sub">au total</div>
         </div>
@@ -679,8 +679,8 @@
         <span class="nav-label">Calculateur</span>
     </button>
     <button class="nav-btn" id="nav-clients" onclick="switchPage('clients')">
-        <span class="nav-icon"><i class="fas fa-store"></i></span>
-        <span class="nav-label">Boutiques</span>
+        <span class="nav-icon"><i class="fas fa-users"></i></span>
+        <span class="nav-label">Clients</span>
     </button>
     <button class="nav-btn active" id="nav-dashboard" onclick="switchPage('dashboard')">
         <span class="nav-icon"><i class="fas fa-chart-bar"></i></span>
@@ -693,7 +693,7 @@
 <div class="modal-overlay" id="edit-modal">
     <div class="modal">
         <div class="modal-header">
-            <div class="modal-title">Modifier la boutique</div>
+            <div class="modal-title">Modifier le client</div>
             <button class="modal-close" onclick="closeModal()"><i class="fas fa-xmark"></i></button>
         </div>
         <div class="modal-body">
@@ -1413,7 +1413,7 @@ function buildPDF({ titre, client, lignes, total, totalRecurrent, freq, isInvoic
     doc.setTextColor(255,255,255); doc.setFontSize(18); doc.setFont('helvetica','bold');
     doc.text('Vitro', marginX+42, 18);
     doc.setTextColor(26,159,212); doc.setFontSize(11); doc.setFont('helvetica','normal');
-    doc.text('Nettoyage de vitrines', marginX+42, 26);
+    doc.text('Nettoyage de vitres', marginX+42, 26);
     doc.setFontSize(8); doc.setTextColor(107,117,148);
     doc.text('Etabli le ' + now.toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'}), marginX+42, 33);
     const prefix = isInvoice ? 'FAC' : 'DEV';
@@ -1472,7 +1472,7 @@ function buildPDF({ titre, client, lignes, total, totalRecurrent, freq, isInvoic
 
     doc.setFillColor(22,25,35); doc.rect(0,282,W,15,'F');
     doc.setTextColor(26,159,212); doc.setFont('helvetica','bold'); doc.setFontSize(7);
-    doc.text('Vitro - Nettoyage de vitrines', marginX, 290);
+    doc.text('Vitro - Nettoyage de vitres', marginX, 290);
     doc.setTextColor(107,117,148); doc.setFont('helvetica','normal');
     doc.text(num, W-marginX, 290, {align:'right'});
     return doc;
@@ -1481,7 +1481,7 @@ function buildPDF({ titre, client, lignes, total, totalRecurrent, freq, isInvoic
 function genPDF() {
     if (!lastState.nb) return;
     const doc = buildPDF({ titre: 'Devis', lignes: lastState.lignes, total: lastState.total, totalRecurrent: lastState.totalRecurrent, freq: lastState.freq });
-    doc.save('devis-vitrine-' + new Date().toISOString().slice(0,10) + '.pdf');
+    doc.save('devis-vitro-' + new Date().toISOString().slice(0,10) + '.pdf');
 }
 
 // -- CLIENTS -----------------------------------------------
@@ -1580,7 +1580,7 @@ function saveClient() {
     const heure=document.getElementById('f-heure').value;
     const useIcs=document.getElementById('f-ics').checked;
     const notes=document.getElementById('f-notes').value.trim();
-    if (!boutique) { showToast('Nom de la boutique requis','error'); return; }
+    if (!boutique) { showToast('Nom du client requis','error'); return; }
     const devis=getDevis();
     const client={id:Date.now(),type:'boutique',boutique,prenom:gerant,nom:'',tel,adresse,frequence,notes,rdv:date&&heure?{date,heure}:null,devis:devis&&devis.total>0?devis:null,paiement:'pending',createdAt:new Date().toISOString()};
     const clients=getClients(); clients.push(client); saveClients(clients);
@@ -1591,20 +1591,20 @@ function saveClient() {
     localStorage.removeItem('vitro_devis_courant');
     loadDevisBadge(); renderClients();
     closeNewClientModal();
-    showToast('✓ Boutique enregistrée','success');
+    showToast('✓ Client enregistré','success');
 }
 
 function deleteClient(id) {
     showConfirm({
         icon: '🗑',
-        title: 'Supprimer cette boutique ?',
-        msg: 'Cette action est irréversible. Toutes les données de cette boutique seront effacées.',
+        title: 'Supprimer ce client ?',
+        msg: 'Cette action est irréversible. Toutes les données de ce client seront effacées.',
         label: 'Supprimer',
         danger: true,
         onConfirm: () => {
             saveClients(getClients().filter(c => c.id !== id));
             renderClients();
-            showToast('Boutique supprimée');
+            showToast('Client supprimé');
         }
     });
 }
@@ -1678,7 +1678,7 @@ function inviteClientRDV(clientId) {
         navigator.share({
             files: [file],
             title: 'Invitation RDV - Vitro Nettoyage de Vitres',
-            text: 'Bonjour' + (client.prenom ? ' ' + client.prenom : '') + ', voici l\'invitation pour le nettoyage de votre vitrine.'
+            text: 'Bonjour' + (client.prenom ? ' ' + client.prenom : '') + ', voici l\'invitation pour le nettoyage de vos vitres.'
         }).catch(() => {
             // fallback download
             const url = URL.createObjectURL(blob);
@@ -1845,7 +1845,7 @@ function renderClientModal(id) {
     document.getElementById('cdm-body').innerHTML = `
         <div class="detail-grid">
             <div class="detail-item">
-                <span class="detail-label">Gérant</span>
+                <span class="detail-label">Contact</span>
                 <span class="detail-val">${client.boutique ? (client.prenom || '—') : '—'}</span>
             </div>
             <div class="detail-item">
@@ -2052,7 +2052,7 @@ function buildFinalRecap() {
     if (!client) return 0;
     const base = passageBase(client);
     const total = passageMontant(client);
-    let html = `<div class="passage-recap-row"><span>Passage vitrine</span><span class="val">${base} EUR</span></div>`;
+    let html = `<div class="passage-recap-row"><span>Passage</span><span class="val">${base} EUR</span></div>`;
     if (total !== base) html += `<div class="passage-recap-row"><span>Très sale (+${TARIF.majSale} %)</span><span class="val">+${total - base} EUR</span></div>`;
     document.getElementById('p-final-recap').innerHTML = html;
     document.getElementById('p-total').textContent = total + ' EUR';
@@ -2097,7 +2097,7 @@ function confirmPassage() {
     clients[idx].paiement = 'pending';
     if (!clients[idx].historique) clients[idx].historique = [];
     clients[idx].historique.push({
-        id: Date.now(), date, desc: 'Passage vitrine' + (sale ? ' (très sale)' : ''), amount: total, status: 'pending', auto: false
+        id: Date.now(), date, desc: 'Nettoyage de vitres' + (sale ? ' (très sale)' : ''), amount: total, status: 'pending', auto: false
     });
 
     saveClients(clients);
@@ -2176,7 +2176,7 @@ function saveEdit() {
     if (useIcs && clients[idx].rdv) downloadICS(clients[idx]);
     closeModal();
     renderClients();
-    showToast('Boutique mise à jour', 'success');
+    showToast('Client mis à jour', 'success');
 }
 
 
@@ -2220,7 +2220,7 @@ function renderClients() {
     }
     const container=document.getElementById('client-list');
     if (clients.length===0) {
-        container.innerHTML='<div class="empty"><div class="empty-icon">🏪</div>Aucune boutique enregistrée</div>';
+        container.innerHTML='<div class="empty"><div class="empty-icon">👥</div>Aucun client enregistré</div>';
         return;
     }
     container.innerHTML=clients.map(c=>{
