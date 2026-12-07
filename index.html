@@ -9,7 +9,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-        import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        import { getFirestore, collection, getDocs, getDoc, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBcwkhPgpjjhD2tqjimE5NQb2Txt8ksvJY",
@@ -35,6 +35,13 @@
             async getAllClients() {
                 const snap = await getDocs(collection(db, COL));
                 return snap.docs.map(d => d.data());
+            },
+            async saveSettings(data) {
+                await setDoc(doc(db, 'settings', 'config'), data, { merge: true });
+            },
+            async getSettings() {
+                const snap = await getDoc(doc(db, 'settings', 'config'));
+                return snap.exists() ? snap.data() : null;
             },
             listenClients(callback) {
                 return onSnapshot(collection(db, COL), snap => {
@@ -1035,7 +1042,6 @@ function renderTempsGrid() {
         `<div class="form-group"><label class="form-label">${v.label}</label><input class="form-input" id="tt-${v.id}" type="number" min="0" step="0.5"></div>`).join('');
 }
 renderTempsGrid();
-LIGNES.push(nouvelleLigne());
 renderTypes();
 const FREQ_LABELS = { ponctuel: 'Une fois', mensuel: 'Mensuel', '2sem': 'Toutes les 2 semaines' };
 let calcFreq = 'ponctuel';
@@ -1093,6 +1099,7 @@ function saveEnt() {
         e[k] = ENT_NUM.includes(k) ? (parseFloat(v) >= 0 ? parseFloat(v) : ENT_DEFAUT[k]) : v.trim();
     });
     ENT = e; localStorage.setItem(ENT_KEY, JSON.stringify(e));
+    pushSettings();
     closeEntModal(); renderDashboard(); showToast('Entreprise enregistrée', 'success');
 }
 // Numéros continus par année : DEV-2026-001, FAC-2026-001
@@ -1110,7 +1117,42 @@ function nextNumero(prefix) {
     });
     c[key] = max + 1;
     localStorage.setItem('vitro_compteurs', JSON.stringify(c));
+    if (window._fbAvailable && window._fb && window._fb.saveSettings) window._fb.saveSettings({ compteurs: c }).catch(() => {});
     return key + '-' + String(c[key]).padStart(3, '0');
+}
+// -- SAUVEGARDE DES RÉGLAGES DANS FIREBASE -------------------
+function getCompteurs() { try { return JSON.parse(localStorage.getItem('vitro_compteurs')) || {}; } catch { return {}; } }
+function pushSettings() {
+    const updatedAt = Date.now();
+    localStorage.setItem('vitro_settings_updated', String(updatedAt));
+    if (window._fbAvailable && window._fb && window._fb.saveSettings) {
+        window._fb.saveSettings({ tarif: TARIF, entreprise: ENT, compteurs: getCompteurs(), updatedAt })
+            .catch(e => console.warn('Sauvegarde réglages', e));
+    }
+}
+async function syncSettings() {
+    if (!window._fbAvailable || !window._fb || !window._fb.getSettings) return;
+    try {
+        const remote = await window._fb.getSettings();
+        const localUpd = parseInt(localStorage.getItem('vitro_settings_updated')) || 0;
+        // Compteurs : on garde toujours le plus grand numéro des deux côtés
+        const c = getCompteurs();
+        const rc = (remote && remote.compteurs) || {};
+        Object.keys(rc).forEach(k => { c[k] = Math.max(c[k] || 0, rc[k] || 0); });
+        localStorage.setItem('vitro_compteurs', JSON.stringify(c));
+        if (remote && (remote.updatedAt || 0) > localUpd) {
+            if (remote.tarif) { TARIF = { ...TARIF_DEFAUT, ...remote.tarif, temps: { ...TEMPS_DEFAUT, ...(remote.tarif.temps || {}) } }; localStorage.setItem(TARIF_KEY, JSON.stringify(TARIF)); }
+            if (remote.entreprise) { ENT = { ...ENT_DEFAUT, ...remote.entreprise }; localStorage.setItem(ENT_KEY, JSON.stringify(ENT)); }
+            localStorage.setItem('vitro_settings_updated', String(remote.updatedAt));
+            window._fb.saveSettings({ compteurs: c }).catch(() => {});
+            updatePriceLabels(); renderTypes(); calc();
+        } else if (!remote || localUpd > (remote.updatedAt || 0)) {
+            // Rien en ligne (ou local plus récent) : on envoie les réglages de ce téléphone
+            await window._fb.saveSettings({ tarif: TARIF, entreprise: ENT, compteurs: c, updatedAt: localUpd || Date.now() });
+        } else {
+            window._fb.saveSettings({ compteurs: c }).catch(() => {});
+        }
+    } catch (e) { console.warn('Sync réglages', e); }
 }
 const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const frDate = d => d ? d.split('-').reverse().join('/') : '';
@@ -1635,6 +1677,7 @@ function saveTarif() {
     if (t.remiseRec > 90) t.remiseRec = 90;
     TARIF = t;
     localStorage.setItem(TARIF_KEY, JSON.stringify(t));
+    pushSettings();
     updatePriceLabels();
     calc();
     closeTarifModal();
@@ -1646,7 +1689,7 @@ function updatePriceLabels() {
 document.addEventListener('DOMContentLoaded', () => { updatePriceLabels(); calc(); });
 
 function resetCalc() {
-    LIGNES = [nouvelleLigne()]; renderTypes();
+    LIGNES = []; renderTypes();
     document.getElementById('km-input').value = 0;
     document.getElementById('ville-input').value = '';
     setFreq('ponctuel');
@@ -1819,6 +1862,7 @@ function saveClients(clients) {
 
 async function syncFromFirebase() {
     if (!window._fbAvailable || !window._fb) return;
+    syncSettings();
     try {
         const clients = await window._fb.getAllClients();
         if (clients.length > 0) {
