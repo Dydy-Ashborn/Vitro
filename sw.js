@@ -1,4 +1,4 @@
-const CACHE = 'vitro-v14';
+const CACHE = 'dbcleaner-v15';
 
 self.addEventListener('install', e => {
     e.waitUntil(

@@ -1,7 +1,7 @@
 {
-  "name": "Vitro - Nettoyage de vitrines",
-  "short_name": "Vitro",
-  "description": "Devis vitrines et suivi des boutiques",
+  "name": "DB Cleaner - Nettoyage de vitres",
+  "short_name": "DB Cleaner",
+  "description": "Devis, clients et suivi du nettoyage de vitres",
   "start_url": "/Vitro/",
   "scope": "/Vitro/",
   "display": "standalone",
