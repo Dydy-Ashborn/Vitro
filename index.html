@@ -252,7 +252,18 @@
         .ics-sub { font-size: 0.68rem; font-family: 'DM Mono', monospace; color: var(--muted); margin-top: 2px; }
         .vline { padding: 12px 24px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
         .vline-top { display: flex; gap: 8px; align-items: center; }
-        .vline-select { flex: 1; min-width: 0; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; color: var(--text); font-family: 'Syne', sans-serif; font-size: 0.85rem; outline: none; }
+        .vline-select { flex: 1; min-width: 0; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; color: var(--text); font-family: 'Syne', sans-serif; font-size: 0.85rem; outline: none; text-align: left; display: flex; justify-content: space-between; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; overflow: hidden; }
+        .vline-select span { overflow: hidden; text-overflow: ellipsis; }
+        .vline-select i { color: var(--muted); font-size: 0.7rem; }
+        .picker-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 300; display: none; align-items: flex-end; justify-content: center; }
+        .picker-overlay.open { display: flex; }
+        .picker { background: var(--surface); width: 100%; max-width: 600px; border-radius: 18px 18px 0 0; padding: 14px 16px calc(16px + env(safe-area-inset-bottom, 0px)); max-height: 75vh; display: flex; flex-direction: column; gap: 10px; }
+        .picker-head { display: flex; justify-content: space-between; align-items: center; }
+        .picker-title { font-weight: 800; font-size: 0.95rem; }
+        .picker-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; overflow-y: auto; }
+        .picker-opt { padding: 12px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); font-family: 'Syne', sans-serif; font-size: 0.82rem; font-weight: 700; text-align: left; cursor: pointer; }
+        .picker-opt small { display: block; font-family: 'DM Mono', monospace; font-weight: 400; font-size: 0.62rem; color: var(--muted); margin-top: 3px; }
+        .picker-opt.on { border-color: rgba(26,159,212,0.5); background: rgba(26,159,212,0.15); color: var(--accent); }
         .vline-del { background: none; border: none; color: var(--muted); font-size: 0.9rem; padding: 6px; cursor: pointer; }
         .vline-opts { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
         .chip { padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface2); color: var(--muted); font-family: 'DM Mono', monospace; font-size: 0.7rem; cursor: pointer; user-select: none; touch-action: manipulation; }
@@ -868,6 +879,17 @@
 </div>
 
 
+<!-- PICKER TYPE DE VITRE -->
+<div class="picker-overlay" id="picker" onclick="if (event.target === this) closePicker()">
+    <div class="picker">
+        <div class="picker-head">
+            <div class="picker-title">Type de vitre</div>
+            <button class="modal-close" onclick="closePicker()"><i class="fas fa-xmark"></i></button>
+        </div>
+        <div class="picker-grid" id="picker-grid"></div>
+    </div>
+</div>
+
 <!-- ENTREPRISE MODAL -->
 <div class="modal-overlay" id="ent-modal">
     <div class="modal" style="max-height:90vh;overflow-y:auto">
@@ -974,11 +996,10 @@ function tempsLigne(l, T) {
     return { base: nettoyage + escabeau, gratt };
 }
 function renderTypes() {
-    const opts = VITRES.map(v => `<option value="${v.id}">${v.label}</option>`).join('');
     document.getElementById('types-list').innerHTML = LIGNES.map((l, i) => `
     <div class="vline">
         <div class="vline-top">
-            <select class="vline-select" onchange="setLigne(${i},'type',this.value)">${opts.replace(`value="${l.type}"`, `value="${l.type}" selected`)}</select>
+            <button class="vline-select" onclick="openPicker(${i})"><span>${VITRE[l.type].label}</span><i class="fas fa-chevron-down"></i></button>
             <div class="stepper"><button onclick="stepLigne(${i},-1)">−</button><input type="number" value="${l.qty}" min="1" inputmode="numeric" oninput="setLigne(${i},'qty',this.value,true)"><button onclick="stepLigne(${i},1)">+</button></div>
             <button class="vline-del" onclick="delLigne(${i})" title="Supprimer"><i class="fas fa-trash"></i></button>
         </div>
@@ -990,6 +1011,15 @@ function renderTypes() {
         </div>
     </div>`).join('');
 }
+let pickerIdx = null;
+function openPicker(i) {
+    pickerIdx = i;
+    document.getElementById('picker-grid').innerHTML = VITRES.map(v =>
+        `<button class="picker-opt${LIGNES[i].type === v.id ? ' on' : ''}" onclick="pickType('${v.id}')">${v.label}${v.hint ? `<small>${v.hint}</small>` : ''}</button>`).join('');
+    document.getElementById('picker').classList.add('open');
+}
+function closePicker() { document.getElementById('picker').classList.remove('open'); pickerIdx = null; }
+function pickType(id) { if (pickerIdx !== null) setLigne(pickerIdx, 'type', id); closePicker(); }
 function addLigne() { LIGNES.push(nouvelleLigne()); renderTypes(); calc(); }
 function delLigne(i) { LIGNES.splice(i, 1); renderTypes(); calc(); }
 function toggleLigne(i, k) { LIGNES[i][k] = !LIGNES[i][k]; renderTypes(); calc(); }
@@ -1430,7 +1460,7 @@ function calc() {
         const tempsRef = d.temps - (d.grattMin || 0);
         const tauxReel = tempsRef > 0 ? Math.round(ref / (tempsRef / 60)) : 0;
         const rc = document.getElementById('rate-check');
-        rc.textContent = '≈ ' + tauxReel + ' €/h réel (base ' + T.taux + ' €/h)';
+        rc.textContent = 'Tu gagnes ≈ ' + tauxReel + ' €/h (tarif ' + T.taux + ' €/h)';
         rc.style.color = tauxReel < T.taux ? 'var(--danger)' : '#2ecc71';
     } else timeBox.classList.remove('visible');
 
