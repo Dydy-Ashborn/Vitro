@@ -1702,7 +1702,7 @@ function resetCalc() {
 }
 
 // -- PDF (partagé calculateur + fiche boutique) --------------
-function buildPDF({ titre, client, lignes, total, totalRecurrent, freq, isInvoice, num, datePrestation, desc, tvaTaux }) {
+function buildPDF({ titre, client, lignes, total, totalRecurrent, freq, isInvoice, num, datePrestation, desc, tvaTaux, recap }) {
     if (tvaTaux === undefined) tvaTaux = tvaEtat().taux;
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ unit: 'mm', format: 'a4' });
@@ -1714,7 +1714,7 @@ function buildPDF({ titre, client, lignes, total, totalRecurrent, freq, isInvoic
     const font = (st, sz) => { doc.setFont('helvetica', st); doc.setFontSize(sz); };
     const eurPdf = n => (Math.round(n * 100) / 100).toFixed(2).replace('.', ',') + ' EUR';
     const now = new Date();
-    num = num || nextNumero(isInvoice ? 'FAC' : 'DEV');
+    num = recap ? '' : (num || nextNumero(isInvoice ? 'FAC' : 'DEV'));
 
     // Bandeau d'accent
     fill(ACC); doc.rect(0, 0, W, 4, 'F');
@@ -1730,17 +1730,18 @@ function buildPDF({ titre, client, lignes, total, totalRecurrent, freq, isInvoic
     if (em2) doc.text(doc.splitTextToSize(em2, 80), M + 34, 34.5);
 
     // Titre du document (droite)
-    col(INK); font('bold', 22); doc.text(isInvoice ? 'FACTURE' : 'DEVIS', R, 21, { align: 'right' });
-    col(ACC); font('bold', 9.5); doc.text('N° ' + num, R, 27.5, { align: 'right' });
+    col(INK); font('bold', recap ? 18 : 22); doc.text(recap ? 'RÉCAPITULATIF' : isInvoice ? 'FACTURE' : 'DEVIS', R, 21, { align: 'right' });
+    col(ACC); font('bold', 9.5); doc.text(recap ? 'Passage du ' + frDate(datePrestation) : 'N° ' + num, R, 27.5, { align: 'right' });
     col(MUT); font('normal', 8);
     doc.text('Date : ' + now.toLocaleDateString('fr-FR'), R, 33, { align: 'right' });
-    if (!isInvoice) { const v = new Date(now); v.setDate(v.getDate() + 30); doc.text("Valable jusqu'au " + v.toLocaleDateString('fr-FR'), R, 37.5, { align: 'right' }); }
+    if (recap) {}
+    else if (!isInvoice) { const v = new Date(now); v.setDate(v.getDate() + 30); doc.text("Valable jusqu'au " + v.toLocaleDateString('fr-FR'), R, 37.5, { align: 'right' }); }
     else if (datePrestation) doc.text('Prestation du ' + frDate(datePrestation), R, 37.5, { align: 'right' });
 
     let y = 50;
     // Bloc client
     fill(SOFT); doc.roundedRect(M, y, R - M, 26, 2.5, 2.5, 'F');
-    col(MUT); font('bold', 7); doc.text(isInvoice ? 'FACTURÉ À' : 'CLIENT', M + 6, y + 7);
+    col(MUT); font('bold', 7); doc.text(isInvoice && !recap ? 'FACTURÉ À' : 'CLIENT', M + 6, y + 7);
     if (client) {
         col(INK); font('bold', 11); doc.text(cname(client), M + 6, y + 14);
         col(MUT); font('normal', 8);
@@ -1787,7 +1788,7 @@ function buildPDF({ titre, client, lignes, total, totalRecurrent, freq, isInvoic
     }
     fill(ACC); doc.roundedRect(bx, y, bw, 15, 2.5, 2.5, 'F');
     doc.setTextColor(255, 255, 255); font('bold', 9);
-    const lblTot = tvaTaux > 0 ? (isInvoice ? 'TOTAL TTC À PAYER' : 'TOTAL TTC') : (isInvoice ? 'TOTAL À PAYER' : (totalRecurrent && totalRecurrent !== total ? '1er PASSAGE' : totalRecurrent ? 'PAR PASSAGE' : 'TOTAL'));
+    const lblTot = tvaTaux > 0 ? (isInvoice ? 'TOTAL TTC À PAYER' : 'TOTAL TTC') : (recap ? 'MONTANT' : isInvoice ? 'TOTAL À PAYER' : (totalRecurrent && totalRecurrent !== total ? '1er PASSAGE' : totalRecurrent ? 'PAR PASSAGE' : 'TOTAL'));
     doc.text(lblTot, bx + 5, y + 9.5);
     font('bold', 15); doc.text(tvaTaux > 0 ? eurPdf(ttc(total, tvaTaux)) : Math.round(total) + ' EUR', R - 5, y + 10, { align: 'right' });
     y += 15;
@@ -1802,7 +1803,9 @@ function buildPDF({ titre, client, lignes, total, totalRecurrent, freq, isInvoic
     col(INK); font('bold', 8.5); doc.text('Conditions', M, y); y += 5;
     col(MUT); font('normal', 8);
     const cond = [];
-    if (isInvoice) {
+    if (recap) {
+        cond.push("Document récapitulatif de la prestation réalisée. Ce document n'est pas une facture : la facture est émise séparément.");
+    } else if (isInvoice) {
         cond.push("Règlement à réception de facture. Pas d'escompte pour paiement anticipé.");
         if (client && client.type === 'pro') cond.push('En cas de retard : pénalités au taux d\'intérêt légal x3 et indemnité forfaitaire de recouvrement de 40 EUR.');
     } else {
@@ -1815,7 +1818,7 @@ function buildPDF({ titre, client, lignes, total, totalRecurrent, freq, isInvoic
     cond.forEach(c => { const t = doc.splitTextToSize(c, R - M); doc.text(t, M, y); y += 4.2 * t.length + 0.8; });
 
     // Bon pour accord (devis)
-    if (!isInvoice) {
+    if (!isInvoice && !recap) {
         y += 6;
         draw(LINE); doc.setLineWidth(0.4); doc.roundedRect(bx, y, bw, 30, 2.5, 2.5, 'S');
         col(MUT); font('normal', 7.5);
@@ -1829,7 +1832,7 @@ function buildPDF({ titre, client, lignes, total, totalRecurrent, freq, isInvoic
     draw(LINE); doc.setLineWidth(0.3); doc.line(M, 284, R, 284);
     col(MUT); font('normal', 7);
     doc.text([(ENT.nomCommercial || 'Vitro') + ' - Nettoyage de vitres', ENT.nomEI ? ENT.nomEI + ' EI' : '', ENT.siret ? 'Siret ' + ENT.siret : '', tvaTaux > 0 ? '' : ENT.mentionTVA].filter(Boolean).join('  ·  '), W / 2, 289, { align: 'center' });
-    doc.text(num, R, 293, { align: 'right' });
+    if (num) doc.text(num, R, 293, { align: 'right' });
     doc._num = num;
     return doc;
 }
@@ -2154,7 +2157,7 @@ function renderHistory(c) {
                 <div class="history-item-date">${frDate(e.date)} · ${e.status === 'paid' ? '<span style="color:var(--accent)">Payé' + (e.paidAt && e.paidAt !== e.date ? ' le ' + frDate(e.paidAt) : '') + '</span>' : '<span style="color:var(--accent2)">En attente</span>'}${e.factureNum ? ' · ' + e.factureNum : ''}</div>
                 <div class="history-item-detail">${e.desc}</div>
                 <div style="margin-top:4px">
-                    <button class="hist-btn" onclick="genFacture(${c.id}, ${e.id})"><i class="fas fa-file-invoice"></i> Facture</button>
+                    <button class="hist-btn" onclick="genRecap(${c.id}, ${e.id})"><i class="fas fa-file-lines"></i> Récap</button>
                     ${e.status === 'paid' ? `<button class="hist-btn" onclick="setEntryStatus(${c.id}, ${e.id}, 'pending')">Annuler encaissement</button>` : `<button class="hist-btn" onclick="setEntryStatus(${c.id}, ${e.id}, 'paid')">✓ Encaissé</button>`}
                 </div>
             </div>
@@ -2568,23 +2571,19 @@ function genClientPDFBlob(client) {
     return doc.output('blob');
 }
 
-// Facture d'un passage (entrée d'historique) : numéro attribué une seule fois
-function genFacture(clientId, entryId) {
-    const clients = getClients();
-    const idx = clients.findIndex(c => c.id === clientId);
-    if (idx === -1) return;
-    const client = clients[idx];
+// Récap d'un passage (pas une facture : les factures se font dans Shine)
+function genRecap(clientId, entryId) {
+    const client = getClients().find(c => c.id === clientId);
+    if (!client) return;
     const entry = (client.historique || []).find(e => e.id === entryId);
     if (!entry) return;
-    if (!entry.factureNum) { entry.factureNum = nextNumero('FAC'); entry.tvaTaux = tvaEtat(todayStr()).taux; saveClients(clients); }
     const lignes = client.devis ? client.devis.lignes.filter(l => l.qty) : [];
-    const doc = buildPDF({ titre: 'Facture', client, lignes, total: entry.amount, isInvoice: true, num: entry.factureNum, datePrestation: entry.date, desc: entry.desc, tvaTaux: entry.tvaTaux || 0 });
-    const fname = 'facture-' + entry.factureNum + '-' + cslug(client) + '.pdf';
+    const doc = buildPDF({ titre: 'Récapitulatif', client, lignes, total: entry.amount, isInvoice: true, recap: true, datePrestation: entry.date, desc: entry.desc, tvaTaux: 0 });
+    const fname = 'recap-' + entry.date + '-' + cslug(client) + '.pdf';
     const file = new File([doc.output('blob')], fname, { type: 'application/pdf' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        navigator.share({ files: [file], title: 'Facture ' + entry.factureNum }).catch(() => doc.save(fname));
+        navigator.share({ files: [file], title: 'Récap passage ' + frDate(entry.date) }).catch(() => doc.save(fname));
     } else doc.save(fname);
-    if (currentClientId === clientId) renderClientModal(clientId);
 }
 
 // Statut d'un passage : payé (avec date d'encaissement) ou en attente
