@@ -1956,7 +1956,8 @@ function deleteClient(id) {
         danger: true,
         onConfirm: () => {
             saveClients(getClients().filter(c => c.id !== id));
-            renderClients();
+            if (window._fbAvailable && window._fb) window._fb.deleteClient(id).catch(() => {});
+            renderClients(); renderDashboard();
             showToast('Client supprimé');
         }
     });
@@ -2288,8 +2289,9 @@ function closeConfirm() {
 }
 
 function confirmAction() {
+    const cb = _confirmCallback; // closeConfirm() remet le callback à null
     closeConfirm();
-    if (_confirmCallback) _confirmCallback();
+    if (cb) cb();
 }
 
 // -- PAIEMENT & NOTES -------------------------------------
