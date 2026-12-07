@@ -252,7 +252,18 @@
         .ics-sub { font-size: 0.68rem; font-family: 'DM Mono', monospace; color: var(--muted); margin-top: 2px; }
         .vline { padding: 12px 24px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
         .vline-top { display: flex; gap: 8px; align-items: center; }
-        .vline-select { flex: 1; min-width: 0; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; color: var(--text); font-family: 'Syne', sans-serif; font-size: 0.85rem; outline: none; }
+        .vline-select { flex: 1; min-width: 0; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; color: var(--text); font-family: 'Syne', sans-serif; font-size: 0.85rem; outline: none; text-align: left; display: flex; justify-content: space-between; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; overflow: hidden; }
+        .vline-select span { overflow: hidden; text-overflow: ellipsis; }
+        .vline-select i { color: var(--muted); font-size: 0.7rem; }
+        .picker-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 300; display: none; align-items: flex-end; justify-content: center; }
+        .picker-overlay.open { display: flex; }
+        .picker { background: var(--surface); width: 100%; max-width: 600px; border-radius: 18px 18px 0 0; padding: 14px 16px calc(16px + env(safe-area-inset-bottom, 0px)); max-height: 75vh; display: flex; flex-direction: column; gap: 10px; }
+        .picker-head { display: flex; justify-content: space-between; align-items: center; }
+        .picker-title { font-weight: 800; font-size: 0.95rem; }
+        .picker-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; overflow-y: auto; }
+        .picker-opt { padding: 12px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); font-family: 'Syne', sans-serif; font-size: 0.82rem; font-weight: 700; text-align: left; cursor: pointer; }
+        .picker-opt small { display: block; font-family: 'DM Mono', monospace; font-weight: 400; font-size: 0.62rem; color: var(--muted); margin-top: 3px; }
+        .picker-opt.on { border-color: rgba(26,159,212,0.5); background: rgba(26,159,212,0.15); color: var(--accent); }
         .vline-del { background: none; border: none; color: var(--muted); font-size: 0.9rem; padding: 6px; cursor: pointer; }
         .vline-opts { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
         .chip { padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface2); color: var(--muted); font-family: 'DM Mono', monospace; font-size: 0.7rem; cursor: pointer; user-select: none; touch-action: manipulation; }
@@ -384,6 +395,26 @@
         .rdv-amount { font-size: 0.9rem; font-weight: 800; color: var(--accent); flex-shrink: 0; }
         .rdv-empty { font-size: 0.78rem; font-family: 'DM Mono', monospace; color: var(--muted); font-style: italic; padding: 10px 4px; }
 
+        /* GESTION */
+        .dash-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+        .dash-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 0.8rem; }
+        .dash-row .k { color: var(--muted); font-family: 'DM Mono', monospace; font-size: 0.7rem; }
+        .dash-row .v { font-weight: 800; font-family: 'DM Mono', monospace; }
+        .bar { height: 8px; background: var(--surface2); border-radius: 99px; overflow: hidden; }
+        .bar > div { height: 100%; background: var(--accent); border-radius: 99px; }
+        .bar.warn > div { background: var(--accent2); }
+        .bar.danger > div { background: var(--danger); }
+        .todo-item { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; gap: 10px; }
+        .todo-info { flex: 1; min-width: 0; }
+        .todo-name { font-weight: 700; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .todo-sub { font-size: 0.68rem; font-family: 'DM Mono', monospace; color: var(--muted); margin-top: 2px; }
+        .todo-btn { flex-shrink: 0; padding: 7px 10px; border-radius: 8px; border: 1px solid rgba(26,159,212,0.35); background: rgba(26,159,212,0.12); color: var(--accent); font-family: 'Syne', sans-serif; font-size: 0.72rem; font-weight: 700; cursor: pointer; text-decoration: none; }
+        .todo-btn.ok { border-color: rgba(46,204,113,0.35); background: rgba(46,204,113,0.12); color: #2ecc71; }
+        .tva-alert { border-radius: 10px; padding: 10px 12px; font-size: 0.74rem; line-height: 1.4; }
+        .tva-alert.warn { background: rgba(240,168,74,0.12); border: 1px solid rgba(240,168,74,0.35); color: #f0a84a; }
+        .tva-alert.danger { background: rgba(240,106,74,0.12); border: 1px solid rgba(240,106,74,0.4); color: var(--danger); }
+        .ent-btn { width: 100%; padding: 11px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.82rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .hist-btn { background: none; border: 1px solid var(--border); border-radius: 6px; color: var(--accent); font-size: 0.65rem; font-family: 'DM Mono', monospace; padding: 3px 7px; cursor: pointer; margin-left: 4px; }
         /* MONTH SELECTOR */
         .month-selector { display: flex; align-items: center; justify-content: space-between; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 16px; }
         .month-nav { background: none; border: none; color: var(--muted); font-size: 1.1rem; cursor: pointer; padding: 4px 8px; transition: color 0.15s; }
@@ -514,7 +545,7 @@
 
     <div class="time-box" id="time-box">
         <i class="fas fa-clock" style="font-size:1.1rem;color:var(--muted)"></i>
-        <div><div class="time-label">Durée estimée</div><div class="rate-check" id="rate-check"></div></div>
+        <div><div class="time-label">Durée (trajet compris)</div><div class="rate-check" id="rate-check"></div></div>
         <div class="time-value" id="time-value">0<span>min</span></div>
     </div>
 
@@ -540,7 +571,6 @@
             <div class="form-grid" style="padding:0">
                 <div class="form-group"><label class="form-label">Taux horaire (€/h)</label><input class="form-input" id="t-taux" type="number" min="0" step="1"></div>
                 <div class="form-group"><label class="form-label">Minimum passage (€)</label><input class="form-input" id="t-minimum" type="number" min="0" step="1"></div>
-                <div class="form-group"><label class="form-label">Installation (min)</label><input class="form-input" id="t-install" type="number" min="0" step="1"></div>
                 <div class="form-group"><label class="form-label">Intérieur (% du temps ext.)</label><input class="form-input" id="t-tempsInt" type="number" min="0" step="5"></div>
                 <div class="form-group"><label class="form-label">Grattage / très sale (+% temps)</label><input class="form-input" id="t-majSale" type="number" min="0" step="5"></div>
                 <div class="form-group"><label class="form-label">Hauteur (+% temps)</label><input class="form-input" id="t-majHaut" type="number" min="0" step="5"></div>
@@ -554,6 +584,8 @@
                 <div class="form-group"><label class="form-label">Conso (L/100 km)</label><input class="form-input" id="t-conso" type="number" min="0" step="0.1"></div>
                 <div class="form-group"><label class="form-label">Petit billet en plus (+%)</label><input class="form-input" id="t-margeRoute" type="number" min="0" step="10"></div>
                 <div class="form-group"><label class="form-label">Gratuit jusqu'à (km)</label><input class="form-input" id="t-kmGratuit" type="number" min="0" step="1"></div>
+                <div class="form-group"><label class="form-label">Temps de trajet facturé (% du taux)</label><input class="form-input" id="t-trajetPct" type="number" min="0" max="100" step="10"></div>
+                <div class="form-group"><label class="form-label">Vitesse moyenne (km/h)</label><input class="form-input" id="t-vitesse" type="number" min="10" step="5"></div>
             </div>
         </div>
         <div class="modal-footer" style="display:flex;gap:8px">
@@ -568,21 +600,25 @@
 <div class="clients-layout">
 
     <button class="add-client-btn" onclick="openNewClientModal()">
-        <i class="fas fa-store"></i> Ajouter une boutique
+        <i class="fas fa-user-plus"></i> Ajouter un client
     </button>
 
 <!-- NEW CLIENT MODAL -->
 <div class="modal-overlay" id="new-client-modal">
     <div class="modal" style="max-height:90vh;overflow-y:auto">
         <div class="modal-header">
-            <div class="modal-title">Nouvelle boutique</div>
+            <div class="modal-title">Nouveau client</div>
             <button class="modal-close" onclick="closeNewClientModal()"><i class="fas fa-xmark"></i></button>
         </div>
         <div style="padding:16px 20px;display:flex;flex-direction:column;gap:12px">
             <div class="form-grid" style="padding:0">
-                <div class="form-group" style="grid-column:1/-1"><label class="form-label">Nom de la boutique</label><input class="form-input" id="f-boutique" type="text" placeholder="Salon de tatouage, boulangerie..."></div>
-                <div class="form-group"><label class="form-label">Gérant</label><input class="form-input" id="f-gerant" type="text" placeholder="Prénom"></div>
+                <div class="form-group" style="grid-column:1/-1"><label class="form-label">Nom du client</label><input class="form-input" id="f-boutique" type="text" placeholder="Mme Martin, boulangerie, agence..."></div>
+                <div class="form-group"><label class="form-label">Contact</label><input class="form-input" id="f-gerant" type="text" placeholder="Prénom"></div>
                 <div class="form-group"><label class="form-label">Téléphone</label><input class="form-input" id="f-tel" type="tel" placeholder="06 12 34 56 78"></div>
+                <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="f-email" type="email" placeholder="facultatif"></div>
+                <div class="form-group"><label class="form-label">Type</label>
+                    <select class="form-input" id="f-type"><option value="particulier">Particulier</option><option value="pro">Professionnel</option></select>
+                </div>
                 <div class="form-group" style="grid-column:1/-1"><label class="form-label">Adresse</label><input class="form-input" id="f-adresse" type="text" placeholder="12 rue du Mont-Blanc, Sallanches"></div>
                 <div class="form-group" style="grid-column:1/-1"><label class="form-label">Fréquence</label>
                     <select class="form-input" id="f-freq">
@@ -617,10 +653,10 @@
     </div>
 </div>
 
-    <div class="clients-section-label" style="margin-top:8px">Mes boutiques</div>
+    <div class="clients-section-label" style="margin-top:8px">Mes clients</div>
     <div class="search-bar">
         <i class="fas fa-magnifying-glass search-icon"></i>
-        <input type="text" class="search-input" id="client-search" placeholder="Rechercher une boutique, une rue..." oninput="renderClients()">
+        <input type="text" class="search-input" id="client-search" placeholder="Rechercher un client, une rue..." oninput="renderClients()">
     </div>
     <div id="client-list"  style="display:flex;flex-direction:column;gap:10px"></div>
 
@@ -655,11 +691,22 @@
             <div class="stat-sub" id="dash-attente-sub">à encaisser</div>
         </div>
         <div class="stat-card">
-            <div class="stat-label">Boutiques</div>
+            <div class="stat-label">Clients</div>
             <div class="stat-value" id="dash-clients">0</div>
             <div class="stat-sub">au total</div>
         </div>
     </div>
+
+    <div class="dash-section-label">À planifier</div>
+    <div class="rdv-list" id="dash-planning"></div>
+
+    <div class="dash-section-label">Impayés</div>
+    <div class="rdv-list" id="dash-impayes"></div>
+
+    <div class="dash-section-label">URSSAF</div>
+    <div class="dash-card" id="dash-urssaf"></div>
+
+    <button class="ent-btn" onclick="openEntModal()"><i class="fas fa-building"></i> Mon entreprise &amp; mentions légales</button>
 
     <div class="dash-section-label">Prochains RDV</div>
     <div class="rdv-list" id="dash-rdv-list">
@@ -679,8 +726,8 @@
         <span class="nav-label">Calculateur</span>
     </button>
     <button class="nav-btn" id="nav-clients" onclick="switchPage('clients')">
-        <span class="nav-icon"><i class="fas fa-store"></i></span>
-        <span class="nav-label">Boutiques</span>
+        <span class="nav-icon"><i class="fas fa-users"></i></span>
+        <span class="nav-label">Clients</span>
     </button>
     <button class="nav-btn active" id="nav-dashboard" onclick="switchPage('dashboard')">
         <span class="nav-icon"><i class="fas fa-chart-bar"></i></span>
@@ -693,7 +740,7 @@
 <div class="modal-overlay" id="edit-modal">
     <div class="modal">
         <div class="modal-header">
-            <div class="modal-title">Modifier la boutique</div>
+            <div class="modal-title">Modifier le client</div>
             <button class="modal-close" onclick="closeModal()"><i class="fas fa-xmark"></i></button>
         </div>
         <div class="modal-body">
@@ -833,6 +880,59 @@
 </div>
 
 
+<!-- PICKER TYPE DE VITRE -->
+<div class="picker-overlay" id="picker" onclick="if (event.target === this) closePicker()">
+    <div class="picker">
+        <div class="picker-head">
+            <div class="picker-title">Type de vitre</div>
+            <button class="modal-close" onclick="closePicker()"><i class="fas fa-xmark"></i></button>
+        </div>
+        <div class="picker-grid" id="picker-grid"></div>
+    </div>
+</div>
+
+<!-- ENTREPRISE MODAL -->
+<div class="modal-overlay" id="ent-modal">
+    <div class="modal" style="max-height:90vh;overflow-y:auto">
+        <div class="modal-header">
+            <div class="modal-title">Mon entreprise</div>
+            <button class="modal-close" onclick="closeEntModal()"><i class="fas fa-xmark"></i></button>
+        </div>
+        <div style="padding:16px 20px;display:flex;flex-direction:column;gap:12px">
+            <div style="font-size:0.7rem;font-family:'DM Mono',monospace;color:var(--muted)">Ces infos apparaissent sur tes devis et factures.</div>
+            <div class="form-grid" style="padding:0">
+                <div class="form-group"><label class="form-label">Nom commercial</label><input class="form-input" id="e-nomCommercial" type="text"></div>
+                <div class="form-group"><label class="form-label">Nom Prénom (EI)</label><input class="form-input" id="e-nomEI" type="text" placeholder="Dylan Braz"></div>
+                <div class="form-group"><label class="form-label">Siret</label><input class="form-input" id="e-siret" type="text" inputmode="numeric" placeholder="14 chiffres"></div>
+                <div class="form-group"><label class="form-label">Téléphone</label><input class="form-input" id="e-tel" type="tel"></div>
+                <div class="form-group" style="grid-column:1/-1"><label class="form-label">Adresse</label><input class="form-input" id="e-adresse" type="text"></div>
+                <div class="form-group" style="grid-column:1/-1"><label class="form-label">Email</label><input class="form-input" id="e-email" type="email"></div>
+                <div class="form-group" style="grid-column:1/-1"><label class="form-label">Mention TVA</label><input class="form-input" id="e-mentionTVA" type="text"></div>
+                <div class="form-group" style="grid-column:1/-1"><label class="form-label">Moyens de paiement</label><input class="form-input" id="e-paiements" type="text"></div>
+                <div class="form-group" style="grid-column:1/-1;margin-top:6px"><label class="form-label" style="color:var(--accent)">URSSAF</label></div>
+                <div class="form-group"><label class="form-label">Déclaration</label>
+                    <select class="form-input" id="e-declaration"><option value="mensuel">Mensuelle</option><option value="trimestriel">Trimestrielle</option></select>
+                </div>
+                <div class="form-group"><label class="form-label">Taux cotisations (%)</label><input class="form-input" id="e-tauxCotis" type="number" min="0" step="0.1"></div>
+                <div class="form-group"><label class="form-label">Plafond micro (€)</label><input class="form-input" id="e-plafond" type="number" min="0" step="100"></div>
+                <div class="form-group"><label class="form-label">Seuil franchise TVA (€)</label><input class="form-input" id="e-seuilTVA" type="number" min="0" step="100"></div>
+                <div class="form-group"><label class="form-label">Autre CA cette année (DB Digital, €)</label><input class="form-input" id="e-autreCA" type="number" min="0" step="10"></div>
+                <div class="form-group"><label class="form-label">Autre CA l'an dernier (DB Digital, €)</label><input class="form-input" id="e-autreCAPrec" type="number" min="0" step="10"></div>
+                <div class="form-group" style="grid-column:1/-1;margin-top:6px"><label class="form-label" style="color:var(--accent)">Sécurité TVA</label></div>
+                <div class="form-group"><label class="form-label">Seuil majoré TVA (€)</label><input class="form-input" id="e-seuilTVAmaj" type="number" min="0" step="100"></div>
+                <div class="form-group"><label class="form-label">Taux de TVA (%)</label><input class="form-input" id="e-tauxTVA" type="number" min="0" step="0.5"></div>
+                <div class="form-group"><label class="form-label">TVA sur les factures</label>
+                    <select class="form-input" id="e-tvaMode"><option value="auto">Automatique (selon le CA)</option><option value="oui">Toujours</option><option value="non">Jamais</option></select>
+                </div>
+                <div class="form-group"><label class="form-label">N° TVA intracom.</label><input class="form-input" id="e-numTVA" type="text" placeholder="FR.. (si TVA)"></div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-modal-save" onclick="saveEnt()"><i class="fas fa-check"></i> Enregistrer</button>
+        </div>
+    </div>
+</div>
+
 <!-- CLIENT DETAIL MODAL -->
 <div class="client-modal-overlay" id="client-detail-modal">
     <div class="client-modal">
@@ -870,7 +970,7 @@ const VITRES = [
 const TYPES = VITRES.map(v => v.id);
 const VITRE = Object.fromEntries(VITRES.map(v => [v.id, v]));
 const TEMPS_DEFAUT = Object.fromEntries(VITRES.map(v => [v.id, v.temps]));
-const TARIF_DEFAUT = { taux: 38, minimum: 25, install: 10, tempsInt: 80, majSale: 50, majHaut: 30, escabeau: 3, remiseRec: 20, arrondi: 5, prixLitre: 2.05, conso: 8, margeRoute: 50, kmGratuit: 0, temps: { ...TEMPS_DEFAUT } };
+const TARIF_DEFAUT = { taux: 38, minimum: 25, tempsInt: 80, majSale: 50, majHaut: 30, escabeau: 3, remiseRec: 20, arrondi: 5, prixLitre: 2.05, conso: 8, margeRoute: 50, kmGratuit: 0, trajetPct: 50, vitesse: 50, temps: { ...TEMPS_DEFAUT } };
 const TARIF_KEY = 'vitro_tarif_horaire_v1';
 let TARIF = (() => {
     try {
@@ -897,11 +997,10 @@ function tempsLigne(l, T) {
     return { base: nettoyage + escabeau, gratt };
 }
 function renderTypes() {
-    const opts = VITRES.map(v => `<option value="${v.id}">${v.label}</option>`).join('');
     document.getElementById('types-list').innerHTML = LIGNES.map((l, i) => `
     <div class="vline">
         <div class="vline-top">
-            <select class="vline-select" onchange="setLigne(${i},'type',this.value)">${opts.replace(`value="${l.type}"`, `value="${l.type}" selected`)}</select>
+            <button class="vline-select" onclick="openPicker(${i})"><span>${VITRE[l.type].label}</span><i class="fas fa-chevron-down"></i></button>
             <div class="stepper"><button onclick="stepLigne(${i},-1)">−</button><input type="number" value="${l.qty}" min="1" inputmode="numeric" oninput="setLigne(${i},'qty',this.value,true)"><button onclick="stepLigne(${i},1)">+</button></div>
             <button class="vline-del" onclick="delLigne(${i})" title="Supprimer"><i class="fas fa-trash"></i></button>
         </div>
@@ -913,6 +1012,15 @@ function renderTypes() {
         </div>
     </div>`).join('');
 }
+let pickerIdx = null;
+function openPicker(i) {
+    pickerIdx = i;
+    document.getElementById('picker-grid').innerHTML = VITRES.map(v =>
+        `<button class="picker-opt${LIGNES[i].type === v.id ? ' on' : ''}" onclick="pickType('${v.id}')">${v.label}${v.hint ? `<small>${v.hint}</small>` : ''}</button>`).join('');
+    document.getElementById('picker').classList.add('open');
+}
+function closePicker() { document.getElementById('picker').classList.remove('open'); pickerIdx = null; }
+function pickType(id) { if (pickerIdx !== null) setLigne(pickerIdx, 'type', id); closePicker(); }
 function addLigne() { LIGNES.push(nouvelleLigne()); renderTypes(); calc(); }
 function delLigne(i) { LIGNES.splice(i, 1); renderTypes(); calc(); }
 function toggleLigne(i, k) { LIGNES[i][k] = !LIGNES[i][k]; renderTypes(); calc(); }
@@ -939,6 +1047,74 @@ function cname(c) { return (c && (c.boutique || ((c.prenom || '') + ' ' + (c.nom
 function cslug(c) { return cname(c).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'client'; }
 function ligneTxt(l) { return (l.qty ? l.qty + 'x ' : '') + l.label.replace(' (int. + ext.)', ''); }
 const STORAGE_KEY = 'vitro_clients';
+
+// -- ENTREPRISE & NUMÉROTATION ------------------------------
+const ENT_DEFAUT = {
+    nomCommercial: 'Vitro', nomEI: '', siret: '', adresse: '', tel: '', email: '',
+    mentionTVA: 'TVA non applicable, art. 293 B du CGI', paiements: 'Liquide · Wero · Virement',
+    declaration: 'trimestriel', tauxCotis: 21.5, plafond: 83600, seuilTVA: 37500, autreCA: 0, autreCAPrec: 0,
+    seuilTVAmaj: 41250, tauxTVA: 20, tvaMode: 'auto', numTVA: ''
+};
+const ENT_KEY = 'vitro_entreprise';
+let ENT = (() => { try { return { ...ENT_DEFAUT, ...(JSON.parse(localStorage.getItem(ENT_KEY)) || {}) }; } catch { return { ...ENT_DEFAUT }; } })();
+const ENT_FIELDS = Object.keys(ENT_DEFAUT);
+const ENT_NUM = ['tauxCotis', 'plafond', 'seuilTVA', 'autreCA', 'autreCAPrec', 'seuilTVAmaj', 'tauxTVA'];
+
+// -- SÉCURITÉ TVA --------------------------------------------
+// Franchise en base : CA N-1 > seuil → TVA dès le 1er janvier ; CA N > seuil majoré → TVA dès le dépassement.
+function encaissementsAnnee(year) {
+    const out = [];
+    getClients().forEach(c => (c.historique || []).forEach(e => { if (e.status === 'paid' && encDate(e) && encDate(e).startsWith(String(year))) out.push(e); }));
+    return out.sort((a, b) => encDate(a) < encDate(b) ? -1 : 1);
+}
+function tvaEtat(dateStr) {
+    dateStr = dateStr || todayStr();
+    const year = parseInt(dateStr.slice(0, 4));
+    const curYear = new Date().getFullYear();
+    if (ENT.tvaMode === 'oui') return { taux: ENT.tauxTVA, raison: 'TVA activée manuellement' };
+    if (ENT.tvaMode === 'non') return { taux: 0, raison: 'TVA désactivée manuellement' };
+    const autre = y => y === curYear ? (ENT.autreCA || 0) : y === curYear - 1 ? (ENT.autreCAPrec || 0) : 0;
+    const caPrec = encaissementsAnnee(year - 1).reduce((s, e) => s + (e.amount || 0), 0) + autre(year - 1);
+    if (caPrec > ENT.seuilTVA) return { taux: ENT.tauxTVA, raison: 'CA ' + (year - 1) + ' au-dessus du seuil : TVA depuis le 01/01/' + year, depuis: year + '-01-01' };
+    let cumul = autre(year), depasse = null;
+    for (const e of encaissementsAnnee(year)) { cumul += e.amount || 0; if (cumul > ENT.seuilTVAmaj) { depasse = encDate(e); break; } }
+    if (depasse && dateStr >= depasse) return { taux: ENT.tauxTVA, raison: 'Seuil majoré dépassé le ' + frDate(depasse) + ' : TVA immédiate', depuis: depasse };
+    return { taux: 0, raison: '' };
+}
+const ttc = (ht, taux) => Math.round(ht * (1 + (taux || 0) / 100) * 100) / 100;
+const e2 = n => (Math.round(n * 100) / 100).toFixed(2).replace('.', ',') + ' €';
+
+function openEntModal() { ENT_FIELDS.forEach(k => document.getElementById('e-' + k).value = ENT[k]); document.getElementById('ent-modal').classList.add('open'); }
+function closeEntModal() { document.getElementById('ent-modal').classList.remove('open'); }
+function saveEnt() {
+    const e = {};
+    ENT_FIELDS.forEach(k => {
+        const v = document.getElementById('e-' + k).value;
+        e[k] = ENT_NUM.includes(k) ? (parseFloat(v) >= 0 ? parseFloat(v) : ENT_DEFAUT[k]) : v.trim();
+    });
+    ENT = e; localStorage.setItem(ENT_KEY, JSON.stringify(e));
+    closeEntModal(); renderDashboard(); showToast('Entreprise enregistrée', 'success');
+}
+// Numéros continus par année : DEV-2026-001, FAC-2026-001
+function nextNumero(prefix) {
+    const year = new Date().getFullYear();
+    let c = {};
+    try { c = JSON.parse(localStorage.getItem('vitro_compteurs')) || {}; } catch {}
+    const key = prefix + '-' + year;
+    // Ne jamais réutiliser un numéro déjà présent dans les données
+    let max = c[key] || 0;
+    getClients().forEach(cl => {
+        [cl.devis && cl.devis.num, ...(cl.historique || []).map(e => e.factureNum)].forEach(n => {
+            if (n && n.startsWith(key + '-')) max = Math.max(max, parseInt(n.split('-')[2]) || 0);
+        });
+    });
+    c[key] = max + 1;
+    localStorage.setItem('vitro_compteurs', JSON.stringify(c));
+    return key + '-' + String(c[key]).padStart(3, '0');
+}
+const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const frDate = d => d ? d.split('-').reverse().join('/') : '';
+const encDate = e => e.paidAt || e.date;
 
 
 // -- DASHBOARD --------------------------------------------
@@ -969,7 +1145,7 @@ function renderDashboard() {
     clients.forEach(c => {
         let addedFromHistory = false;
         (c.historique || []).forEach(e => {
-            if (e.date && e.date.startsWith(monthStr) && e.status === 'paid') {
+            if (e.status === 'paid' && encDate(e) && encDate(e).startsWith(monthStr)) {
                 ca += e.amount || 0;
                 chantiers++;
                 addedFromHistory = true;
@@ -988,14 +1164,13 @@ function renderDashboard() {
     // En attente — clients avec RDV ce mois ET statut pending
     let attente = 0, nbAttente = 0;
     clients.forEach(c => {
-        if (c.paiement === 'pending' && c.devis) {
-            // Compter tous les en attente (pas seulement ce mois)
-            attente += c.devis.total || 0;
-            nbAttente++;
-        }
+        const pend = (c.historique || []).filter(e => e.status === 'pending');
+        if (pend.length) { pend.forEach(e => { attente += e.amount || 0; nbAttente++; }); }
+        else if (c.paiement === 'pending' && c.devis && !(c.historique || []).length) { attente += c.devis.total || 0; nbAttente++; }
     });
     document.getElementById('dash-attente').innerHTML = attente.toFixed(0) + '<span style="font-size:0.9rem;font-family:\'DM Mono\',monospace;font-weight:500;opacity:0.6;margin-left:3px">EUR</span>';
-    document.getElementById('dash-attente-sub').textContent = nbAttente > 0 ? nbAttente + ' devis en attente' : 'EUR a encaisser';
+    document.getElementById('dash-attente-sub').textContent = nbAttente > 0 ? nbAttente + ' passage(s) à encaisser' : 'à encaisser';
+    renderGestion(clients);
     document.getElementById('dash-clients').textContent = clients.length;
 
     // Prochains RDV (upcoming)
@@ -1059,6 +1234,84 @@ function renderDashboard() {
     }
 }
 
+// -- GESTION : PLANNING, IMPAYÉS, URSSAF --------------------
+const FREQ_JOURS = { mensuel: 30, '2sem': 14 };
+function addDays(dateStr, n) { const [y, m, d] = dateStr.split('-').map(Number); const x = new Date(y, m - 1, d + n); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }
+function joursEntre(a, b) { const p = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }; return Math.round((p(b) - p(a)) / 86400000); }
+function prochainPassage(c) {
+    const jours = FREQ_JOURS[c.frequence];
+    if (!jours) return null;
+    const dates = (c.historique || []).map(e => e.date).filter(Boolean);
+    if (c.rdv && c.rdv.date) dates.push(c.rdv.date);
+    if (!dates.length) return null;
+    const last = dates.sort().pop();
+    if (last > todayStr()) return null; // déjà planifié
+    return addDays(last, jours);
+}
+function renderGestion(clients) {
+    const today = todayStr();
+    // Planning : clients réguliers à replanifier dans les 7 jours
+    const aPlanifier = clients.map(c => ({ c, due: prochainPassage(c) }))
+        .filter(x => x.due && joursEntre(today, x.due) <= 7)
+        .sort((a, b) => a.due < b.due ? -1 : 1);
+    document.getElementById('dash-planning').innerHTML = aPlanifier.length ? aPlanifier.map(({ c, due }) => {
+        const j = joursEntre(today, due);
+        const quand = j < 0 ? 'en retard de ' + (-j) + ' j' : j === 0 ? "aujourd'hui" : 'dans ' + j + ' j';
+        return `<div class="todo-item"><div class="todo-info"><div class="todo-name">${cname(c)}</div>
+            <div class="todo-sub" style="${j < 0 ? 'color:var(--accent2)' : ''}">${FREQ_LABELS[c.frequence]} · prévu le ${frDate(due)} (${quand})</div></div>
+            <button class="todo-btn" onclick="openPassageModal(${c.id})">Planifier</button></div>`;
+    }).join('') : '<div class="rdv-empty">Rien à planifier cette semaine</div>';
+
+    // Impayés : passages réalisés non encaissés
+    const impayes = [];
+    clients.forEach(c => (c.historique || []).forEach(e => { if (e.status === 'pending' && e.date <= today) impayes.push({ c, e }); }));
+    impayes.sort((a, b) => a.e.date < b.e.date ? -1 : 1);
+    document.getElementById('dash-impayes').innerHTML = impayes.length ? impayes.map(({ c, e }) => {
+        const j = joursEntre(e.date, today);
+        const msg = 'Bonjour' + (c.prenom ? ' ' + c.prenom : '') + ', petit rappel pour le nettoyage de vitres du ' + frDate(e.date) + ' (' + (e.tvaTaux ? e2(ttc(e.amount, e.tvaTaux)) + ' TTC' : e.amount + ' €') + (e.factureNum ? ', facture ' + e.factureNum : '') + '). Paiement possible : ' + (ENT.paiements || 'liquide ou Wero') + '. Merci ! ' + (ENT.nomCommercial || 'Vitro');
+        const relance = c.tel ? `<a class="todo-btn" href="sms:${c.tel.replace(/\s/g, '')}?body=${encodeURIComponent(msg)}">SMS</a>`
+            : c.email ? `<a class="todo-btn" href="mailto:${c.email}?subject=${encodeURIComponent('Rappel de paiement')}&body=${encodeURIComponent(msg)}">Mail</a>` : '';
+        return `<div class="todo-item"><div class="todo-info"><div class="todo-name">${cname(c)} · ${e.amount} €</div>
+            <div class="todo-sub" style="${j > 15 ? 'color:var(--danger)' : ''}">${frDate(e.date)} · ${j === 0 ? "aujourd'hui" : 'il y a ' + j + ' j'}${e.factureNum ? ' · ' + e.factureNum : ''}</div></div>
+            ${relance}<button class="todo-btn ok" onclick="setEntryStatus(${c.id}, ${e.id}, 'paid')">✓</button></div>`;
+    }).join('') : '<div class="rdv-empty">Aucun impayé</div>';
+
+    // URSSAF : CA encaissé de la période affichée + cumul annuel
+    const paid = [];
+    clients.forEach(c => (c.historique || []).forEach(e => { if (e.status === 'paid' && encDate(e)) paid.push(e); }));
+    const year = String(dashYear);
+    const mois = dashMonth + 1;
+    const trim = Math.ceil(mois / 3);
+    const inPeriode = d => {
+        if (!d.startsWith(year)) return false;
+        const m = parseInt(d.slice(5, 7));
+        return ENT.declaration === 'mensuel' ? m === mois : Math.ceil(m / 3) === trim;
+    };
+    const caPeriode = paid.filter(e => inPeriode(encDate(e))).reduce((s, e) => s + (e.amount || 0), 0);
+    const caAnnee = paid.filter(e => encDate(e).startsWith(year)).reduce((s, e) => s + (e.amount || 0), 0);
+    const total = caAnnee + (ENT.autreCA || 0);
+    const pctPlafond = ENT.plafond ? Math.min(100, total / ENT.plafond * 100) : 0;
+    const pctTVA = ENT.seuilTVA ? Math.min(100, total / ENT.seuilTVA * 100) : 0;
+    const cls = p => p >= 90 ? ' danger' : p >= 75 ? ' warn' : '';
+    const periodeLbl = ENT.declaration === 'mensuel' ? MONTHS_FR[dashMonth] + ' ' + year : 'T' + trim + ' ' + year;
+    const e0 = n => Math.round(n).toLocaleString('fr-FR') + ' €';
+    const tv = tvaEtat();
+    const curY = new Date().getFullYear();
+    const totalCur = encaissementsAnnee(curY).reduce((s, e) => s + (e.amount || 0), 0) + (ENT.autreCA || 0);
+    let alerte = '';
+    if (tv.taux > 0) alerte = `<div class="tva-alert danger"><i class="fas fa-triangle-exclamation"></i> TVA ${tv.taux} % ajoutée sur tes devis et factures. ${tv.raison}.${ENT.tvaMode === 'auto' && !ENT.numTVA ? ' Demande ton n° de TVA au service des impôts et ajoute-le dans Mon entreprise.' : ''}</div>`;
+    else if (ENT.tvaMode === 'auto' && totalCur > ENT.seuilTVA) alerte = `<div class="tva-alert warn"><i class="fas fa-triangle-exclamation"></i> Seuil de ${e0(ENT.seuilTVA)} dépassé : TVA automatique à partir du 01/01/${curY + 1}. Au-delà de ${e0(ENT.seuilTVAmaj)} cette année, elle s'applique tout de suite.</div>`;
+    else if (ENT.tvaMode === 'auto' && totalCur > ENT.seuilTVA * 0.85) alerte = `<div class="tva-alert warn"><i class="fas fa-circle-info"></i> Plus que ${e0(ENT.seuilTVA - totalCur)} avant le seuil de TVA.</div>`;
+    document.getElementById('dash-urssaf').innerHTML = alerte + `
+        <div class="dash-row"><span class="k">À déclarer · ${periodeLbl}</span><span class="v" style="color:var(--accent)">${e0(caPeriode)}</span></div>
+        <div class="dash-row"><span class="k">Case « prestations de services BIC »</span><span class="k">cotisations ≈ ${e0(caPeriode * ENT.tauxCotis / 100)}</span></div>
+        <div class="dash-row" style="margin-top:6px"><span class="k">CA ${year} : vitres ${e0(caAnnee)}${ENT.autreCA ? ' + digital ' + e0(ENT.autreCA) : ''}</span><span class="v">${e0(total)}</span></div>
+        <div class="dash-row"><span class="k">Franchise TVA (${e0(ENT.seuilTVA)})</span><span class="k">${Math.round(pctTVA)} %</span></div>
+        <div class="bar${cls(pctTVA)}"><div style="width:${pctTVA}%"></div></div>
+        <div class="dash-row"><span class="k">Plafond micro (${e0(ENT.plafond)})</span><span class="k">${Math.round(pctPlafond)} %</span></div>
+        <div class="bar${cls(pctPlafond)}"><div style="width:${pctPlafond}%"></div></div>`;
+}
+
 // -- PAGE SWITCHER -----------------------------------------
 function switchPage(name) {
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
@@ -1089,9 +1342,11 @@ function fmt(n) { return n.toFixed(2).replace('.', ',') + ' €'; }
 // Frais de déplacement : essence aller-retour + petit billet, arrondi à l'euro supérieur
 function fraisRoute(km) {
     const T = TARIF;
-    if (!km || km <= (T.kmGratuit || 0)) return { frais: 0, essence: 0 };
+    if (!km || km <= (T.kmGratuit || 0)) return { frais: 0, essence: 0, minutes: 0, temps: 0 };
     const essence = km * 2 * T.conso / 100 * T.prixLitre;
-    return { frais: Math.ceil(essence * (1 + T.margeRoute / 100) - 1e-9), essence };
+    const minutes = km * 2 / (T.vitesse || 50) * 60;
+    const temps = minutes / 60 * T.taux * (T.trajetPct || 0) / 100;
+    return { frais: Math.ceil(essence * (1 + T.margeRoute / 100) + temps - 1e-9), essence, minutes, temps };
 }
 
 // Calcule le devis à partir de l'état du calculateur
@@ -1101,7 +1356,7 @@ function computeDevis() {
     const nb = lignesV.reduce((n, l) => n + l.qty, 0);
     const sale = lignesV.some(l => l.gratt);
     const km = Math.max(0, parseFloat(document.getElementById('km-input').value) || 0);
-    const { frais: route } = fraisRoute(km);
+    const { frais: route, minutes: routeMin } = fraisRoute(km);
     const rec = calcFreq !== 'ponctuel';
 
     const lignes = [];
@@ -1115,14 +1370,7 @@ function computeDevis() {
         if (l.haut) opts.push('en hauteur');
         lignes.push({ label: VITRE[l.type].label + ', ' + opts.join(', '), qty: l.qty, pu, sub, gratte: 0 });
     });
-    // Installation / rangement facturés au même taux
-    let hautSup = 0;
-    if (nb > 0 && T.install > 0) {
-        hautSup = prixMin(T.install); temps += T.install;
-        lignes.push({ label: 'Installation et rangement', qty: null, sub: hautSup, desc: 'Installation et rangement du matériel' });
-    }
-
-    const brut = base + hautSup;
+    const brut = base;
     const saleSup = prixMin(grattMin);
     if (saleSup > 0) { lignes.push({ label: 'Grattage, ' + nbGratt + ' vitre' + (nbGratt > 1 ? 's' : '') + ' (ce passage)', qty: null, sub: saleSup, desc: 'Grattage et nettoyage renforcé (premier passage)' }); temps += grattMin; }
 
@@ -1143,6 +1391,7 @@ function computeDevis() {
     if (minApplique) lignes.push({ label: 'Minimum par passage', qty: null, sub: T.minimum - avantArrondi, minimum: true });
     if (nb > 0 && arrondi > 0.004) lignes.push({ label: 'Arrondi au ' + (T.arrondi || 5) + ' €', qty: null, sub: arrondi, arrondi: true });
 
+    if (nb > 0) temps += routeMin;
     temps = Math.round(temps);
     return { nb, sale, grattMin, km, route, freq: calcFreq, lignes, total, totalRecurrent, temps, remise: 0 };
 }
@@ -1155,8 +1404,10 @@ function calc() {
     const numEl = document.getElementById('total');
     numEl.classList.remove('pop'); void numEl.offsetWidth; numEl.classList.add('pop');
     numEl.textContent = d.total % 1 === 0 ? d.total : d.total.toFixed(2).replace('.', ',');
+    const tvc = tvaEtat().taux;
+    document.getElementById('result-label').dataset.tva = tvc;
     document.getElementById('result-box').style.display = d.nb > 0 ? 'block' : 'none';
-    document.getElementById('result-label').textContent = d.freq === 'ponctuel' ? 'Prix du passage' : (d.sale ? 'Premier passage' : 'Prix par passage');
+    document.getElementById('result-label').textContent = (d.freq === 'ponctuel' ? 'Prix du passage' : (d.sale ? 'Premier passage' : 'Prix par passage')) + (tvc > 0 ? ' HT · ' + e2(ttc(d.total, tvc)) + ' TTC' : '');
 
     const next = document.getElementById('next-price');
     if (d.totalRecurrent !== null && d.totalRecurrent !== d.total) {
@@ -1176,7 +1427,7 @@ function calc() {
     document.getElementById('route-amount-display').style.color = fr.frais > 0 ? 'var(--accent2)' : 'var(--accent)';
     document.getElementById('route-zone-label').textContent = !d.km ? 'Sur place — gratuit'
         : d.km <= T.kmGratuit ? d.km + ' km — gratuit (≤ ' + T.kmGratuit + ' km)'
-        : (d.km * 2) + ' km A/R · essence ≈ ' + fr.essence.toFixed(2).replace('.', ',') + ' €';
+        : (d.km * 2) + ' km A/R · ' + Math.round(fr.minutes) + ' min · essence ≈ ' + fr.essence.toFixed(2).replace('.', ',') + ' €' + (fr.temps ? ' + trajet ≈ ' + fr.temps.toFixed(2).replace('.', ',') + ' €' : '');
 
     const bd = document.getElementById('breakdown');
     if (d.nb === 0) { bd.style.display = 'none'; bd.innerHTML = ''; }
@@ -1206,7 +1457,7 @@ function calc() {
         const tempsRef = d.temps - (d.grattMin || 0);
         const tauxReel = tempsRef > 0 ? Math.round(ref / (tempsRef / 60)) : 0;
         const rc = document.getElementById('rate-check');
-        rc.textContent = '≈ ' + tauxReel + ' €/h réel (base ' + T.taux + ' €/h)';
+        rc.textContent = 'Tu gagnes ≈ ' + tauxReel + ' €/h (tarif ' + T.taux + ' €/h)';
         rc.style.color = tauxReel < T.taux ? 'var(--danger)' : '#2ecc71';
     } else timeBox.classList.remove('visible');
 
@@ -1362,7 +1613,7 @@ document.addEventListener('click', e => {
 
 
 // -- RÉGLAGES TARIFS ----------------------------------------
-const TARIF_FIELDS = ['taux', 'minimum', 'install', 'tempsInt', 'majSale', 'majHaut', 'escabeau', 'remiseRec', 'arrondi', 'prixLitre', 'conso', 'margeRoute', 'kmGratuit'];
+const TARIF_FIELDS = ['taux', 'minimum', 'tempsInt', 'majSale', 'majHaut', 'escabeau', 'remiseRec', 'arrondi', 'prixLitre', 'conso', 'margeRoute', 'kmGratuit', 'trajetPct', 'vitesse'];
 function fillTarifForm(t) {
     TARIF_FIELDS.forEach(k => document.getElementById('t-' + k).value = t[k]);
     TYPES.forEach(id => document.getElementById('tt-' + id).value = t.temps[id]);
@@ -1402,86 +1653,142 @@ function resetCalc() {
 }
 
 // -- PDF (partagé calculateur + fiche boutique) --------------
-function buildPDF({ titre, client, lignes, total, totalRecurrent, freq, isInvoice }) {
+function buildPDF({ titre, client, lignes, total, totalRecurrent, freq, isInvoice, num, datePrestation, desc, tvaTaux }) {
+    if (tvaTaux === undefined) tvaTaux = tvaEtat().taux;
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ unit: 'mm', format: 'a4' });
-    const W = 210, marginX = 20;
+    const W = 210, M = 18, R = W - M;
+    const ACC = [26, 159, 212], INK = [20, 28, 45], MUT = [120, 130, 150], LINE = [226, 231, 238], SOFT = [244, 248, 251];
+    const col = c => doc.setTextColor(c[0], c[1], c[2]);
+    const fill = c => doc.setFillColor(c[0], c[1], c[2]);
+    const draw = c => doc.setDrawColor(c[0], c[1], c[2]);
+    const font = (st, sz) => { doc.setFont('helvetica', st); doc.setFontSize(sz); };
+    const eurPdf = n => (Math.round(n * 100) / 100).toFixed(2).replace('.', ',') + ' EUR';
     const now = new Date();
+    num = num || nextNumero(isInvoice ? 'FAC' : 'DEV');
 
-    doc.setFillColor(13,15,20); doc.rect(0,0,W,50,'F');
-    doc.addImage(LOGO_PDF,'PNG',marginX,6,36,36);
-    doc.setTextColor(255,255,255); doc.setFontSize(18); doc.setFont('helvetica','bold');
-    doc.text('Vitro', marginX+42, 18);
-    doc.setTextColor(26,159,212); doc.setFontSize(11); doc.setFont('helvetica','normal');
-    doc.text('Nettoyage de vitrines', marginX+42, 26);
-    doc.setFontSize(8); doc.setTextColor(107,117,148);
-    doc.text('Etabli le ' + now.toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'}), marginX+42, 33);
-    const prefix = isInvoice ? 'FAC' : 'DEV';
-    const num = prefix+'-'+now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+String(now.getDate()).padStart(2,'0')+'-'+String(Math.floor(Math.random()*999)+1).padStart(3,'0');
-    doc.setTextColor(26,159,212); doc.setFontSize(9);
-    doc.text(num, W-marginX, 33, {align:'right'});
+    // Bandeau d'accent
+    fill(ACC); doc.rect(0, 0, W, 4, 'F');
 
-    let y = 58;
+    // Émetteur (gauche)
+    doc.addImage(LOGO_PDF, 'PNG', M, 12, 30, 20);
+    col(INK); font('bold', 16); doc.text(ENT.nomCommercial || 'Vitro', M + 34, 20);
+    col(ACC); font('normal', 9); doc.text('Nettoyage de vitres', M + 34, 25.5);
+    col(MUT); font('normal', 7.5);
+    const em = [ENT.nomEI ? ENT.nomEI + ' EI' : '', ENT.siret ? 'Siret ' + ENT.siret : ''].filter(Boolean).join('  ·  ');
+    const em2 = [ENT.adresse, ENT.tel, ENT.email].filter(Boolean).join('  ·  ');
+    if (em) doc.text(em, M + 34, 30.5);
+    if (em2) doc.text(doc.splitTextToSize(em2, 80), M + 34, 34.5);
+
+    // Titre du document (droite)
+    col(INK); font('bold', 22); doc.text(isInvoice ? 'FACTURE' : 'DEVIS', R, 21, { align: 'right' });
+    col(ACC); font('bold', 9.5); doc.text('N° ' + num, R, 27.5, { align: 'right' });
+    col(MUT); font('normal', 8);
+    doc.text('Date : ' + now.toLocaleDateString('fr-FR'), R, 33, { align: 'right' });
+    if (!isInvoice) { const v = new Date(now); v.setDate(v.getDate() + 30); doc.text("Valable jusqu'au " + v.toLocaleDateString('fr-FR'), R, 37.5, { align: 'right' }); }
+    else if (datePrestation) doc.text('Prestation du ' + frDate(datePrestation), R, 37.5, { align: 'right' });
+
+    let y = 50;
+    // Bloc client
+    fill(SOFT); doc.roundedRect(M, y, R - M, 26, 2.5, 2.5, 'F');
+    col(MUT); font('bold', 7); doc.text(isInvoice ? 'FACTURÉ À' : 'CLIENT', M + 6, y + 7);
     if (client) {
-        doc.setFillColor(22,25,35); doc.roundedRect(marginX, y, W-marginX*2, 22, 3, 3, 'F');
-        doc.setTextColor(107,117,148); doc.setFontSize(8); doc.setFont('helvetica','normal');
-        doc.text('CLIENT', marginX+5, y+6);
-        doc.setTextColor(232,234,242); doc.setFontSize(10); doc.setFont('helvetica','bold');
-        doc.text(cname(client), marginX+5, y+13);
-        doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(107,117,148);
-        const sub = [client.boutique && client.prenom ? client.prenom : '', client.tel || ''].filter(Boolean).join(' · ');
-        if (sub) doc.text(sub, marginX+5, y+18);
-        if (client.adresse) doc.text(client.adresse, W-marginX-5, y+13, {align:'right'});
-        if (client.rdv) doc.text('RDV : ' + client.rdv.date.split('-').reverse().join('/') + ' a ' + client.rdv.heure, W-marginX-5, y+18, {align:'right'});
-        y += 30;
-    }
-
-    doc.setTextColor(13,15,20); doc.setFont('helvetica','bold'); doc.setFontSize(11);
-    doc.text(titre.toUpperCase() + ' — PRESTATION', marginX, y); y += 7;
-    doc.setDrawColor(220,225,232); doc.line(marginX, y, W-marginX, y); y += 6;
-    doc.setFontSize(9);
-    const items = (lignes || []).filter(l => l.qty || l.desc).map(l => l.qty ? ligneTxt(l) : l.desc);
-    doc.setFont('helvetica','normal'); doc.setTextColor(60,70,90);
-    items.forEach(txt => { doc.text('•  ' + txt, marginX+2, y); y += 7; });
-    y += 2; doc.line(marginX, y, W-marginX, y); y += 6;
-
-    doc.setFillColor(13,15,20); doc.roundedRect(marginX,y,W-marginX*2,22,3,3,'F');
-    doc.setTextColor(107,117,148); doc.setFont('helvetica','normal'); doc.setFontSize(9);
-    doc.text(isInvoice ? 'MONTANT TTC' : (totalRecurrent && totalRecurrent !== total ? 'PREMIER PASSAGE' : 'PRIX DU PASSAGE'), marginX+8, y+14);
-    doc.setTextColor(26,159,212); doc.setFont('helvetica','bold'); doc.setFontSize(18);
-    doc.text(Math.round(total)+' €', W-marginX-8, y+15, {align:'right'}); y += 28;
-
-    if (!isInvoice && totalRecurrent) {
-        doc.setFillColor(232,246,252); doc.roundedRect(marginX,y,W-marginX*2,14,3,3,'F');
-        doc.setTextColor(13,32,64); doc.setFont('helvetica','bold'); doc.setFontSize(10);
-        doc.text('Passages suivants (' + (FREQ_LABELS[freq] || '').toLowerCase() + ') : ' + Math.round(totalRecurrent) + ' €', marginX+6, y+9);
-        y += 20;
-    }
-
-    doc.setFillColor(245,247,250); doc.roundedRect(marginX,y,W-marginX*2,22,3,3,'F');
-    doc.setTextColor(107,117,148); doc.setFont('helvetica','normal'); doc.setFontSize(7.5);
-    if (isInvoice) {
-        doc.text("Facture etablie suite a l'intervention realisee. Reglement a reception.", marginX+5, y+6);
-        doc.text("Merci de votre confiance - Vitro.", marginX+5, y+11);
+        col(INK); font('bold', 11); doc.text(cname(client), M + 6, y + 14);
+        col(MUT); font('normal', 8);
+        const l1 = [client.boutique && client.prenom ? 'Contact : ' + client.prenom : '', client.tel || '', client.email || ''].filter(Boolean).join('  ·  ');
+        if (l1) doc.text(l1, M + 6, y + 19.5);
+        if (client.adresse) doc.text(doc.splitTextToSize(client.adresse, 70), R - 6, y + 14, { align: 'right' });
+        if (!isInvoice && client.rdv) doc.text('Intervention prévue le ' + frDate(client.rdv.date) + ' à ' + client.rdv.heure, R - 6, y + 19.5, { align: 'right' });
     } else {
-        doc.text("Devis valable 30 jours. Passages avant l'ouverture possibles.", marginX+5, y+6);
-        doc.text("Sans engagement : le passage regulier s'arrete quand vous voulez.", marginX+5, y+11);
+        col(MUT); font('italic', 9); doc.text('................................................................', M + 6, y + 15);
     }
-    doc.setTextColor(26,159,212);
-    doc.text("Paiement accepte : Liquide · Wero", marginX+5, y+17);
+    y += 34;
 
-    doc.setFillColor(22,25,35); doc.rect(0,282,W,15,'F');
-    doc.setTextColor(26,159,212); doc.setFont('helvetica','bold'); doc.setFontSize(7);
-    doc.text('Vitro - Nettoyage de vitrines', marginX, 290);
-    doc.setTextColor(107,117,148); doc.setFont('helvetica','normal');
-    doc.text(num, W-marginX, 290, {align:'right'});
+    // Tableau des prestations (sans prix ligne à ligne)
+    fill(INK); doc.rect(M, y, R - M, 8, 'F');
+    doc.setTextColor(255, 255, 255); font('bold', 8);
+    doc.text('DÉSIGNATION', M + 5, y + 5.4);
+    doc.text('QTÉ', R - 5, y + 5.4, { align: 'right' });
+    y += 8;
+    const rows = [];
+    if (desc) rows.push([desc, '']);
+    (lignes || []).forEach(l => {
+        if (l.qty) { const t = l.label.replace(' (int. + ext.)', ''); if (!desc || t !== desc) rows.push([t, String(l.qty)]); }
+        else if (l.desc) rows.push([l.desc, '']);
+    });
+    font('normal', 9);
+    rows.forEach((r, i) => {
+        const txt = doc.splitTextToSize(r[0], R - M - 30);
+        const h = 4.5 * txt.length + 4;
+        if (i % 2 === 1) { fill(SOFT); doc.rect(M, y, R - M, h, 'F'); }
+        col(INK); doc.text(txt, M + 5, y + 5.6);
+        col(MUT); doc.text(r[1], R - 5, y + 5.6, { align: 'right' });
+        y += h;
+    });
+    draw(LINE); doc.setLineWidth(0.3); doc.line(M, y, R, y);
+    y += 8;
+
+    // Totaux (droite)
+    const bx = W / 2 + 6, bw = R - bx;
+    const ligneTot = (k, v, yy) => { col(MUT); font('normal', 8.5); doc.text(k, bx + 5, yy); col(INK); doc.text(v, R - 5, yy, { align: 'right' }); };
+    if (tvaTaux > 0) {
+        ligneTot('Total HT', eurPdf(total), y + 2);
+        ligneTot('TVA ' + tvaTaux + ' %', eurPdf(ttc(total, tvaTaux) - total), y + 8);
+        y += 13;
+    }
+    fill(ACC); doc.roundedRect(bx, y, bw, 15, 2.5, 2.5, 'F');
+    doc.setTextColor(255, 255, 255); font('bold', 9);
+    const lblTot = tvaTaux > 0 ? (isInvoice ? 'TOTAL TTC À PAYER' : 'TOTAL TTC') : (isInvoice ? 'TOTAL À PAYER' : (totalRecurrent && totalRecurrent !== total ? '1er PASSAGE' : totalRecurrent ? 'PAR PASSAGE' : 'TOTAL'));
+    doc.text(lblTot, bx + 5, y + 9.5);
+    font('bold', 15); doc.text(tvaTaux > 0 ? eurPdf(ttc(total, tvaTaux)) : Math.round(total) + ' EUR', R - 5, y + 10, { align: 'right' });
+    y += 15;
+    if (!isInvoice && totalRecurrent) {
+        y += 6; col(INK); font('normal', 8.5);
+        const rec = tvaTaux > 0 ? eurPdf(ttc(totalRecurrent, tvaTaux)) + ' TTC' : Math.round(totalRecurrent) + ' EUR';
+        doc.text(totalRecurrent !== total ? 'Passages suivants (' + (FREQ_LABELS[freq] || '').toLowerCase() + ') : ' + rec : 'Fréquence : ' + (FREQ_LABELS[freq] || '').toLowerCase(), R, y, { align: 'right' });
+    }
+    y += 12;
+
+    // Conditions
+    col(INK); font('bold', 8.5); doc.text('Conditions', M, y); y += 5;
+    col(MUT); font('normal', 8);
+    const cond = [];
+    if (isInvoice) {
+        cond.push("Règlement à réception de facture. Pas d'escompte pour paiement anticipé.");
+        if (client && client.type === 'pro') cond.push('En cas de retard : pénalités au taux d\'intérêt légal x3 et indemnité forfaitaire de recouvrement de 40 EUR.');
+    } else {
+        cond.push('Devis valable 30 jours. Prix forfaitaire pour les prestations décrites ci-dessus.');
+        if (totalRecurrent) cond.push("Passage régulier sans engagement : il s'arrête quand vous le souhaitez.");
+    }
+    cond.push('Moyens de paiement : ' + (ENT.paiements || 'Liquide · Wero'));
+    const mention = tvaTaux > 0 ? (ENT.numTVA ? 'N° TVA intracommunautaire : ' + ENT.numTVA : '') : ENT.mentionTVA;
+    if (mention) cond.push(mention);
+    cond.forEach(c => { const t = doc.splitTextToSize(c, R - M); doc.text(t, M, y); y += 4.2 * t.length + 0.8; });
+
+    // Bon pour accord (devis)
+    if (!isInvoice) {
+        y += 6;
+        draw(LINE); doc.setLineWidth(0.4); doc.roundedRect(bx, y, bw, 30, 2.5, 2.5, 'S');
+        col(MUT); font('normal', 7.5);
+        doc.text('Bon pour accord — date et signature', bx + 5, y + 6);
+        doc.text('du client :', bx + 5, y + 10);
+    } else {
+        y += 6; col(ACC); font('bold', 9); doc.text('Merci de votre confiance !', M, y);
+    }
+
+    // Pied de page légal
+    draw(LINE); doc.setLineWidth(0.3); doc.line(M, 284, R, 284);
+    col(MUT); font('normal', 7);
+    doc.text([(ENT.nomCommercial || 'Vitro') + ' - Nettoyage de vitres', ENT.nomEI ? ENT.nomEI + ' EI' : '', ENT.siret ? 'Siret ' + ENT.siret : '', tvaTaux > 0 ? '' : ENT.mentionTVA].filter(Boolean).join('  ·  '), W / 2, 289, { align: 'center' });
+    doc.text(num, R, 293, { align: 'right' });
+    doc._num = num;
     return doc;
 }
 
 function genPDF() {
     if (!lastState.nb) return;
     const doc = buildPDF({ titre: 'Devis', lignes: lastState.lignes, total: lastState.total, totalRecurrent: lastState.totalRecurrent, freq: lastState.freq });
-    doc.save('devis-vitrine-' + new Date().toISOString().slice(0,10) + '.pdf');
+    doc.save('devis-vitro-' + new Date().toISOString().slice(0,10) + '.pdf');
 }
 
 // -- CLIENTS -----------------------------------------------
@@ -1574,37 +1881,39 @@ function saveClient() {
     const boutique=document.getElementById('f-boutique').value.trim();
     const gerant=document.getElementById('f-gerant').value.trim();
     const tel=document.getElementById('f-tel').value.trim();
+    const email=document.getElementById('f-email').value.trim();
+    const ctype=document.getElementById('f-type').value;
     const adresse=document.getElementById('f-adresse').value.trim();
     const frequence=document.getElementById('f-freq').value;
     const date=document.getElementById('f-date').value;
     const heure=document.getElementById('f-heure').value;
     const useIcs=document.getElementById('f-ics').checked;
     const notes=document.getElementById('f-notes').value.trim();
-    if (!boutique) { showToast('Nom de la boutique requis','error'); return; }
+    if (!boutique) { showToast('Nom du client requis','error'); return; }
     const devis=getDevis();
-    const client={id:Date.now(),type:'boutique',boutique,prenom:gerant,nom:'',tel,adresse,frequence,notes,rdv:date&&heure?{date,heure}:null,devis:devis&&devis.total>0?devis:null,paiement:'pending',createdAt:new Date().toISOString()};
+    const client={id:Date.now(),type:ctype,boutique,prenom:gerant,nom:'',tel,email,adresse,frequence,notes,rdv:date&&heure?{date,heure}:null,devis:devis&&devis.total>0?devis:null,paiement:'pending',createdAt:new Date().toISOString()};
     const clients=getClients(); clients.push(client); saveClients(clients);
     if (useIcs&&client.rdv) downloadICS(client);
-    ['f-boutique','f-gerant','f-tel','f-adresse','f-date','f-heure','f-notes'].forEach(id=>document.getElementById(id).value='');
+    ['f-boutique','f-gerant','f-tel','f-email','f-adresse','f-date','f-heure','f-notes'].forEach(id=>document.getElementById(id).value='');
     document.getElementById('f-freq').value='ponctuel';
     document.getElementById('f-ics').checked=true;
     localStorage.removeItem('vitro_devis_courant');
     loadDevisBadge(); renderClients();
     closeNewClientModal();
-    showToast('✓ Boutique enregistrée','success');
+    showToast('✓ Client enregistré','success');
 }
 
 function deleteClient(id) {
     showConfirm({
         icon: '🗑',
-        title: 'Supprimer cette boutique ?',
-        msg: 'Cette action est irréversible. Toutes les données de cette boutique seront effacées.',
+        title: 'Supprimer ce client ?',
+        msg: 'Cette action est irréversible. Toutes les données de ce client seront effacées.',
         label: 'Supprimer',
         danger: true,
         onConfirm: () => {
             saveClients(getClients().filter(c => c.id !== id));
             renderClients();
-            showToast('Boutique supprimée');
+            showToast('Client supprimé');
         }
     });
 }
@@ -1678,7 +1987,7 @@ function inviteClientRDV(clientId) {
         navigator.share({
             files: [file],
             title: 'Invitation RDV - Vitro Nettoyage de Vitres',
-            text: 'Bonjour' + (client.prenom ? ' ' + client.prenom : '') + ', voici l\'invitation pour le nettoyage de votre vitrine.'
+            text: 'Bonjour' + (client.prenom ? ' ' + client.prenom : '') + ', voici l\'invitation pour le nettoyage de vos vitres.'
         }).catch(() => {
             // fallback download
             const url = URL.createObjectURL(blob);
@@ -1745,7 +2054,7 @@ function saveHistoryEntry() {
     const idx = clients.findIndex(c => c.id === historyClientId);
     if (idx === -1) return;
     if (!clients[idx].historique) clients[idx].historique = [];
-    clients[idx].historique.push({ id: Date.now(), date, desc, amount, status });
+    clients[idx].historique.push({ id: Date.now(), date, desc, amount, status, ...(status === 'paid' ? { paidAt: date } : {}) });
     saveClients(clients);
     closeHistoryModal();
     renderClients();
@@ -1791,8 +2100,12 @@ function renderHistory(c) {
     const items = hist.slice().reverse().map(e => `
         <div class="history-item">
             <div class="history-item-info">
-                <div class="history-item-date">${e.date.split('-').reverse().join('/')} · ${e.status === 'paid' ? '<span style="color:var(--accent)">Payé</span>' : '<span style="color:var(--accent2)">En attente</span>'}</div>
+                <div class="history-item-date">${frDate(e.date)} · ${e.status === 'paid' ? '<span style="color:var(--accent)">Payé' + (e.paidAt && e.paidAt !== e.date ? ' le ' + frDate(e.paidAt) : '') + '</span>' : '<span style="color:var(--accent2)">En attente</span>'}${e.factureNum ? ' · ' + e.factureNum : ''}</div>
                 <div class="history-item-detail">${e.desc}</div>
+                <div style="margin-top:4px">
+                    <button class="hist-btn" onclick="genFacture(${c.id}, ${e.id})"><i class="fas fa-file-invoice"></i> Facture</button>
+                    ${e.status === 'paid' ? `<button class="hist-btn" onclick="setEntryStatus(${c.id}, ${e.id}, 'pending')">Annuler encaissement</button>` : `<button class="hist-btn" onclick="setEntryStatus(${c.id}, ${e.id}, 'paid')">✓ Encaissé</button>`}
+                </div>
             </div>
             <div class="history-item-amount">${e.amount > 0 ? e.amount + ' €' : '-'}</div>
             <button class="history-item-del" onclick="deleteHistoryEntry(${c.id}, ${e.id})"><i class="fas fa-xmark"></i></button>
@@ -1845,7 +2158,7 @@ function renderClientModal(id) {
     document.getElementById('cdm-body').innerHTML = `
         <div class="detail-grid">
             <div class="detail-item">
-                <span class="detail-label">Gérant</span>
+                <span class="detail-label">Contact</span>
                 <span class="detail-val">${client.boutique ? (client.prenom || '—') : '—'}</span>
             </div>
             <div class="detail-item">
@@ -1894,7 +2207,7 @@ function renderClientModal(id) {
         <div class="client-actions" style="flex-wrap:wrap;gap:6px">
             <button class="btn-sm btn-ics" style="flex:1 1 45%" onclick="closeClientModal();openPassageModal(${id})"><i class="fas fa-rotate"></i> Passage</button>
             <button class="btn-sm btn-ics" style="flex:1 1 45%" onclick="closeClientModal();openEditModal(${id})"><i class="fas fa-pen"></i> Modifier</button>
-            <button class="btn-sm btn-ics" style="flex:1 1 45%" onclick="shareDevisSMS(${id})"><i class="fas fa-file-pdf"></i> ${(client.historique && client.historique.length > 1) ? 'Facture' : 'Devis'}</button>
+            <button class="btn-sm btn-ics" style="flex:1 1 45%" onclick="shareDevisSMS(${id})"><i class="fas fa-file-pdf"></i> Devis</button>
             <button class="btn-sm btn-ics" style="flex:1 1 45%" onclick="inviteClientRDV(${id})"><i class="fas fa-calendar-plus"></i> Inviter</button>
             <button class="btn-sm btn-delete" style="width:100%;flex:1 1 100%" onclick="closeClientModal();deleteClient(${id})"><i class="fas fa-trash"></i> Supprimer</button>
         </div>
@@ -1943,6 +2256,13 @@ function setPaiement(id, status) {
 
     const prev = clients[idx].paiement;
     clients[idx].paiement = status;
+    const pendings = (clients[idx].historique || []).filter(e => e.status === 'pending');
+    if (status === 'paid' && pendings.length) {
+        pendings.forEach(e => { e.status = 'paid'; e.paidAt = new Date().toISOString().slice(0, 10); });
+        saveClients(clients); renderClients();
+        showToast('Payé ✓', 'success');
+        return;
+    }
 
     // Auto-add history entry when switching to paid
     if (status === 'paid' && prev !== 'paid' && clients[idx].devis) {
@@ -1960,6 +2280,7 @@ function setPaiement(id, status) {
                 desc: lignes,
                 amount: devisTotal,
                 status: 'paid',
+                paidAt: today,
                 auto: true
             });
         }
@@ -2052,7 +2373,7 @@ function buildFinalRecap() {
     if (!client) return 0;
     const base = passageBase(client);
     const total = passageMontant(client);
-    let html = `<div class="passage-recap-row"><span>Passage vitrine</span><span class="val">${base} EUR</span></div>`;
+    let html = `<div class="passage-recap-row"><span>Passage</span><span class="val">${base} EUR</span></div>`;
     if (total !== base) html += `<div class="passage-recap-row"><span>Très sale (+${TARIF.majSale} %)</span><span class="val">+${total - base} EUR</span></div>`;
     document.getElementById('p-final-recap').innerHTML = html;
     document.getElementById('p-total').textContent = total + ' EUR';
@@ -2097,7 +2418,7 @@ function confirmPassage() {
     clients[idx].paiement = 'pending';
     if (!clients[idx].historique) clients[idx].historique = [];
     clients[idx].historique.push({
-        id: Date.now(), date, desc: 'Passage vitrine' + (sale ? ' (très sale)' : ''), amount: total, status: 'pending', auto: false
+        id: Date.now(), date, desc: 'Nettoyage de vitres' + (sale ? ' (très sale)' : ''), amount: total, status: 'pending', auto: false
     });
 
     saveClients(clients);
@@ -2176,23 +2497,59 @@ function saveEdit() {
     if (useIcs && clients[idx].rdv) downloadICS(clients[idx]);
     closeModal();
     renderClients();
-    showToast('Boutique mise à jour', 'success');
+    showToast('Client mis à jour', 'success');
 }
 
 
 // -- PDF DEPUIS FICHE CLIENT ------------------------------
 function genClientPDFBlob(client) {
-    const isInvoice = client.historique && client.historique.length > 1;
+    if (!client.devis.num) {
+        const clients = getClients(), idx = clients.findIndex(c => c.id === client.id);
+        client.devis.num = nextNumero('DEV');
+        if (idx !== -1) { clients[idx].devis = client.devis; saveClients(clients); }
+    }
     const doc = buildPDF({
-        titre: isInvoice ? 'Facture' : 'Devis',
-        client,
-        lignes: client.devis.lignes,
-        total: client.devis.total,
-        totalRecurrent: client.devis.totalRecurrent,
-        freq: client.devis.freq || client.frequence,
-        isInvoice
+        titre: 'Devis', client, lignes: client.devis.lignes, total: client.devis.total,
+        totalRecurrent: client.devis.totalRecurrent, freq: client.devis.freq || client.frequence,
+        isInvoice: false, num: client.devis.num
     });
     return doc.output('blob');
+}
+
+// Facture d'un passage (entrée d'historique) : numéro attribué une seule fois
+function genFacture(clientId, entryId) {
+    const clients = getClients();
+    const idx = clients.findIndex(c => c.id === clientId);
+    if (idx === -1) return;
+    const client = clients[idx];
+    const entry = (client.historique || []).find(e => e.id === entryId);
+    if (!entry) return;
+    if (!entry.factureNum) { entry.factureNum = nextNumero('FAC'); entry.tvaTaux = tvaEtat(todayStr()).taux; saveClients(clients); }
+    const lignes = client.devis ? client.devis.lignes.filter(l => l.qty) : [];
+    const doc = buildPDF({ titre: 'Facture', client, lignes, total: entry.amount, isInvoice: true, num: entry.factureNum, datePrestation: entry.date, desc: entry.desc, tvaTaux: entry.tvaTaux || 0 });
+    const fname = 'facture-' + entry.factureNum + '-' + cslug(client) + '.pdf';
+    const file = new File([doc.output('blob')], fname, { type: 'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: 'Facture ' + entry.factureNum }).catch(() => doc.save(fname));
+    } else doc.save(fname);
+    if (currentClientId === clientId) renderClientModal(clientId);
+}
+
+// Statut d'un passage : payé (avec date d'encaissement) ou en attente
+function setEntryStatus(clientId, entryId, status) {
+    const clients = getClients();
+    const idx = clients.findIndex(c => c.id === clientId);
+    if (idx === -1) return;
+    const e = (clients[idx].historique || []).find(x => x.id === entryId);
+    if (!e) return;
+    e.status = status;
+    if (status === 'paid') e.paidAt = todayStr(); else delete e.paidAt;
+    const pending = clients[idx].historique.some(x => x.status === 'pending');
+    clients[idx].paiement = pending ? 'pending' : 'paid';
+    saveClients(clients);
+    renderClients(); renderDashboard();
+    if (currentClientId === clientId) renderClientModal(clientId);
+    showToast(status === 'paid' ? 'Encaissé ✓' : 'Remis en attente', status === 'paid' ? 'success' : '');
 }
 
 function genClientPDF(clientId) {
@@ -2220,7 +2577,7 @@ function renderClients() {
     }
     const container=document.getElementById('client-list');
     if (clients.length===0) {
-        container.innerHTML='<div class="empty"><div class="empty-icon">🏪</div>Aucune boutique enregistrée</div>';
+        container.innerHTML='<div class="empty"><div class="empty-icon">👥</div>Aucun client enregistré</div>';
         return;
     }
     container.innerHTML=clients.map(c=>{
