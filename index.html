@@ -10,6 +10,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getFirestore, collection, getDocs, getDoc, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBcwkhPgpjjhD2tqjimE5NQb2Txt8ksvJY",
@@ -68,10 +69,27 @@
             } catch(e) { console.warn('Migration error', e); }
         }
 
-        // Signal app that Firebase is ready
-        window._fbAvailable = true;
-        document.dispatchEvent(new Event('fb-ready'));
-        migrateIfNeeded();
+        // Connexion : la base n'est accessible qu'une fois connecté
+        const auth = getAuth(app);
+        setPersistence(auth, browserLocalPersistence).catch(() => {});
+        window._auth = {
+            login: (email, pw) => signInWithEmailAndPassword(auth, email, pw),
+            logout: () => signOut(auth),
+            reset: email => sendPasswordResetEmail(auth, email),
+            user: () => auth.currentUser
+        };
+        onAuthStateChanged(auth, user => {
+            if (user) {
+                localStorage.setItem('vitro_auth_ok', user.email || '1');
+                window._fbAvailable = true;
+                window.vitroUnlock && window.vitroUnlock(user);
+                document.dispatchEvent(new Event('fb-ready'));
+                migrateIfNeeded();
+            } else {
+                window._fbAvailable = false;
+                window.vitroLock && window.vitroLock();
+            }
+        });
     </script>
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -426,6 +444,15 @@
         .tva-alert.danger { background: rgba(240,106,74,0.12); border: 1px solid rgba(240,106,74,0.4); color: var(--danger); }
         .ent-btn { width: 100%; padding: 11px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.82rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
         .hist-btn { background: none; border: 1px solid var(--border); border-radius: 6px; color: var(--accent); font-size: 0.65rem; font-family: 'DM Mono', monospace; padding: 3px 7px; cursor: pointer; margin-left: 4px; }
+        /* CONNEXION */
+        .login-gate { position: fixed; inset: 0; z-index: 1000; background: var(--bg, #0d0f14); display: flex; align-items: center; justify-content: center; padding: 24px; }
+        .login-gate.hidden { display: none; }
+        .login-card { width: 100%; max-width: 380px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 26px 22px; display: flex; flex-direction: column; gap: 12px; }
+        .login-logo { width: 96px; height: auto; margin: 0 auto 4px; border-radius: 12px; background: #fff; padding: 6px; }
+        .login-title { text-align: center; font-weight: 800; font-size: 1.15rem; }
+        .login-sub { text-align: center; font-size: 0.72rem; font-family: 'DM Mono', monospace; color: var(--muted); margin-bottom: 6px; }
+        .login-err { font-size: 0.74rem; color: var(--danger); min-height: 1em; text-align: center; }
+        .login-link { background: none; border: none; color: var(--muted); font-size: 0.72rem; font-family: 'DM Mono', monospace; cursor: pointer; text-decoration: underline; }
         /* MONTH SELECTOR */
         .month-selector { display: flex; align-items: center; justify-content: space-between; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 16px; }
         .month-nav { background: none; border: none; color: var(--muted); font-size: 1.1rem; cursor: pointer; padding: 4px 8px; transition: color 0.15s; }
@@ -495,6 +522,18 @@
     </style>
 </head>
 <body>
+<div class="login-gate" id="login-gate">
+    <form class="login-card" onsubmit="event.preventDefault(); doLogin();">
+        <img class="login-logo" id="login-logo" alt="">
+        <div class="login-title">Vitro</div>
+        <div class="login-sub">Connecte-toi pour accéder à ton entreprise</div>
+        <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="login-email" type="email" autocomplete="username" required></div>
+        <div class="form-group"><label class="form-label">Mot de passe</label><input class="form-input" id="login-pw" type="password" autocomplete="current-password" required></div>
+        <div class="login-err" id="login-err"></div>
+        <button class="btn-modal-save" type="submit" id="login-btn"><i class="fas fa-lock-open"></i> Se connecter</button>
+        <button class="login-link" type="button" onclick="doReset()">Mot de passe oublié ?</button>
+    </form>
+</div>
 
 <!-- HEADER -->
 
@@ -720,6 +759,7 @@
     <div class="dash-card" id="dash-urssaf"></div>
 
     <button class="ent-btn" onclick="openEntModal()"><i class="fas fa-building"></i> Mon entreprise &amp; mentions légales</button>
+    <button class="ent-btn" onclick="doLogout()" style="color:var(--muted)"><i class="fas fa-right-from-bracket"></i> Se déconnecter <span id="login-who" style="font-family:'DM Mono',monospace;font-size:0.68rem"></span></button>
 
     <div class="dash-section-label">Prochains RDV</div>
     <div class="rdv-list" id="dash-rdv-list">
@@ -2680,6 +2720,51 @@ if (window._fbAvailable) {
         }
     });
 }
+
+// -- CONNEXION ----------------------------------------------
+const LOCAL_KEYS = ['vitro_clients', 'vitro_devis_courant', 'vitro_settings_updated'];
+window.vitroUnlock = user => {
+    document.getElementById('login-gate').classList.add('hidden');
+    document.getElementById('login-who').textContent = user && user.email ? '(' + user.email + ')' : '';
+};
+window.vitroLock = () => document.getElementById('login-gate').classList.remove('hidden');
+async function doLogin() {
+    const err = document.getElementById('login-err'), btn = document.getElementById('login-btn');
+    err.textContent = '';
+    if (!window._auth) { err.textContent = 'Connexion impossible : vérifie ton réseau.'; return; }
+    btn.disabled = true;
+    try {
+        await window._auth.login(document.getElementById('login-email').value.trim(), document.getElementById('login-pw').value);
+        document.getElementById('login-pw').value = '';
+    } catch (e) {
+        const c = (e && e.code) || '';
+        err.textContent = c.includes('invalid') || c.includes('wrong-password') || c.includes('user-not-found') ? 'Email ou mot de passe incorrect.'
+            : c.includes('too-many') ? 'Trop de tentatives, réessaie dans quelques minutes.'
+            : c.includes('network') ? 'Pas de réseau.' : 'Erreur de connexion (' + c + ')';
+    }
+    btn.disabled = false;
+}
+async function doReset() {
+    const email = document.getElementById('login-email').value.trim(), err = document.getElementById('login-err');
+    if (!email) { err.textContent = "Écris ton email d'abord."; return; }
+    try { await window._auth.reset(email); err.style.color = '#2ecc71'; err.textContent = 'Email de réinitialisation envoyé.'; }
+    catch { err.style.color = ''; err.textContent = "Impossible d'envoyer l'email."; }
+}
+function doLogout() {
+    showConfirm({ icon: '🔒', title: 'Se déconnecter ?', msg: 'Les données de ce téléphone seront effacées. Elles restent sauvegardées en ligne.', label: 'Se déconnecter', danger: false,
+        onConfirm: async () => {
+            try { await window._auth.logout(); } catch {}
+            LOCAL_KEYS.forEach(k => localStorage.removeItem(k));
+            localStorage.removeItem('vitro_auth_ok');
+            location.reload();
+        } });
+}
+(() => {
+    const logo = document.getElementById('login-logo');
+    if (typeof LOGO_PDF !== 'undefined') logo.src = 'data:image/png;base64,' + LOGO_PDF; else logo.remove();
+    // Hors ligne : si ce téléphone s'est déjà connecté, on laisse accéder aux données locales
+    if (!navigator.onLine && localStorage.getItem('vitro_auth_ok')) window.vitroUnlock({ email: localStorage.getItem('vitro_auth_ok') });
+})();
 
 // -- FENÊTRES DU BAS : fermeture en tapant à côté ------------
 const SHEET_CLOSE = {
