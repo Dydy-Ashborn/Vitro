@@ -431,6 +431,30 @@
         .app-logo { display: block; width: 100%; max-width: 320px; height: auto; margin: 0 auto 14px; border-radius: 12px; }
         .plan-layout { max-width: 640px; margin: 0 auto; padding: 16px 16px 120px; display: flex; flex-direction: column; gap: 10px; }
         .plan-title { font-size: 1.3rem; font-weight: 800; color: #0d2040; }
+        .plan-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+        .plan-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 10px 2px 8px; border-radius: 14px; border: 1px solid #c9d6e6; background: #fff; color: #0d2040; cursor: pointer; touch-action: manipulation; min-width: 0; }
+        .pt-n { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.25rem; line-height: 1.1; color: #9aabbf; }
+        .pt-l { font-size: 0.62rem; font-weight: 600; line-height: 1.15; text-align: center; }
+        .plan-tab.red { border-color: var(--danger); background: #fff1ee; } .plan-tab.red .pt-n { color: var(--danger); }
+        .plan-tab.orange { border-color: #f0a84a; background: #fff7ec; } .plan-tab.orange .pt-n { color: #e08e1f; }
+        .plan-tab.has .pt-n { color: #0d2040; }
+        .plan-tab.active { background: #0d2040; border-color: #0d2040; color: #fff; box-shadow: 0 4px 12px rgba(13,32,64,0.25); }
+        .plan-tab.active .pt-n { color: #fff; }
+        .plan-tab.active.red .pt-n { color: #ff9b85; } .plan-tab.active.orange .pt-n { color: #ffc56e; }
+        .plan-panel { display: none; flex-direction: column; gap: 8px; }
+        .plan-panel.active { display: flex; }
+        .plan-help { font-size: 0.74rem; color: var(--muted); line-height: 1.4; padding: 0 2px; }
+        .plan-status { border-radius: 16px; padding: 16px 18px; display: flex; gap: 14px; align-items: center; cursor: pointer; }
+        .plan-status .ps-ico { font-size: 1.6rem; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: rgba(255,255,255,0.25); }
+        .plan-status .ps-t { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.02rem; }
+        .plan-status .ps-s { font-size: 0.76rem; margin-top: 3px; opacity: 0.92; line-height: 1.4; }
+        .plan-status.red { background: var(--danger); color: #fff; }
+        .plan-status.orange { background: #f0a84a; color: #fff; }
+        .plan-status.green { background: #1f9d6b; color: #fff; }
+        .plan-status.grey { background: #fff; color: #0d2040; border: 1px dashed #c9d6e6; }
+        .todo-item.late { border-left: 4px solid var(--danger); }
+        .todo-item.warn { border-left: 4px solid #f0a84a; }
+        .todo-due { font-size: 0.7rem; font-family: 'DM Mono', monospace; margin-top: 3px; color: #ff9b85; }
         .plan-sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; line-height: 1.45; }
         .nav-badge { position: absolute; top: 4px; right: calc(50% - 22px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #f06a4a; color: #fff; font-size: 0.62rem; font-weight: 800; font-family: 'DM Mono', monospace; display: flex; align-items: center; justify-content: center; }
         .todo-item.done { opacity: 0.6; }
@@ -697,20 +721,22 @@
 <div id="page-planning" class="page">
 <div class="plan-layout">
     <div class="plan-head">
-        <div class="plan-title">Contrats à caler</div>
-        <div class="plan-sub">Chaque nouvelle période, les clients sous contrat reviennent ici. Cale une date : c'est réglé pour cette période.</div>
+        <div class="plan-title">Planning</div>
+        <div class="plan-sub" id="plan-resume"></div>
     </div>
-    <div class="dash-card" id="plan-stats"></div>
-    <div class="dash-section-label">Mes 14 prochains jours</div>
-    <div class="rdv-list" id="plan-agenda"></div>
-    <div class="dash-section-label">À caler</div>
-    <div class="rdv-list" id="plan-acaler"></div>
-    <div class="dash-section-label">À confirmer</div>
-    <div class="rdv-list" id="plan-avalider"></div>
-    <div class="dash-section-label">Calés</div>
-    <div class="rdv-list" id="plan-cales"></div>
-    <div class="dash-section-label">Faits</div>
-    <div class="rdv-list" id="plan-faits"></div>
+    <div id="plan-status"></div>
+    <div class="plan-tabs">
+        <button class="plan-tab" data-t="acaler" onclick="setPlanTab('acaler')"><span class="pt-n" id="pt-acaler">0</span><span class="pt-l">À caler</span></button>
+        <button class="plan-tab" data-t="avalider" onclick="setPlanTab('avalider')"><span class="pt-n" id="pt-avalider">0</span><span class="pt-l">À confirmer</span></button>
+        <button class="plan-tab" data-t="cale" onclick="setPlanTab('cale')"><span class="pt-n" id="pt-cale">0</span><span class="pt-l">Calés</span></button>
+        <button class="plan-tab" data-t="fait" onclick="setPlanTab('fait')"><span class="pt-n" id="pt-fait">0</span><span class="pt-l">Faits</span></button>
+        <button class="plan-tab" data-t="agenda" onclick="setPlanTab('agenda')"><span class="pt-n"><i class="fas fa-calendar-days"></i></span><span class="pt-l">Agenda</span></button>
+    </div>
+    <div class="plan-panel" data-t="acaler"><div class="plan-help">Clients sous contrat sans date pour la période en cours. Cale-les avant la fin de la période.</div><div class="rdv-list" id="plan-acaler"></div></div>
+    <div class="plan-panel" data-t="avalider"><div class="plan-help">La date est passée : confirme que le passage a été fait, ou décale-le.</div><div class="rdv-list" id="plan-avalider"></div></div>
+    <div class="plan-panel" data-t="cale"><div class="plan-help">Une date est prévue pour cette période.</div><div class="rdv-list" id="plan-cales"></div></div>
+    <div class="plan-panel" data-t="fait"><div class="plan-help">Passage déjà fait pour cette période. Tu peux caler le suivant à l'avance.</div><div class="rdv-list" id="plan-faits"></div></div>
+    <div class="plan-panel" data-t="agenda"><div class="plan-help">Tes passages des 14 prochains jours.</div><div class="rdv-list" id="plan-agenda"></div><div class="dash-card" id="plan-stats" style="margin-top:12px"></div></div>
 </div>
 </div>
 
@@ -1423,32 +1449,76 @@ function etatContrat(c, today) {
     if (c.rdv && dans(c.rdv.date)) return { etat: c.rdv.date < today ? 'avalider' : 'cale', p, date: c.rdv.date, heure: c.rdv.heure };
     return { etat: 'acaler', p };
 }
-function renderPlanning() {
+let PLAN_TAB = null;
+function setPlanTab(t) {
+    PLAN_TAB = t;
+    document.querySelectorAll('.plan-tab').forEach(e => e.classList.toggle('active', e.dataset.t === t));
+    document.querySelectorAll('.plan-panel').forEach(e => e.classList.toggle('active', e.dataset.t === t));
+}
+function joursAvant(today, fin) {
+    const [y1, m1, d1] = today.split('-').map(Number), [y2, m2, d2] = fin.split('-').map(Number);
+    return Math.round((new Date(y2, m2 - 1, d2) - new Date(y1, m1 - 1, d1)) / 86400000);
+}
+function renderPlanning(autoTab) {
     const today = todayStr();
     const contrats = getClients().filter(c => c.frequence && c.frequence !== 'ponctuel').map(c => ({ c, ...etatContrat(c, today) }));
+    const par = e => contrats.filter(x => x.etat === e).sort((a, b) => (a.date || a.p.fin) < (b.date || b.p.fin) ? -1 : 1);
+    const L = { acaler: par('acaler'), avalider: par('avalider'), cale: par('cale'), fait: par('fait') };
+    const prixDe = c => c.devis && (c.devis.totalRecurrent || c.devis.total);
     const ligne = (x, btn) => {
-        const prochain = x.c.rdv && x.c.rdv.date > x.p.fin ? ' · prochain calé le ' + frDate(x.c.rdv.date) : '';
-        const prix = x.c.devis && (x.c.devis.totalRecurrent || x.c.devis.total) ? ' · ' + (x.c.devis.totalRecurrent || x.c.devis.total) + ' €' : '';
-        return `<div class="todo-item${x.etat === 'fait' ? ' done' : ''}"><div class="todo-info"><div class="todo-name">${cname(x.c)}</div>
-        <div class="todo-sub">${FREQ_LABELS[x.c.frequence]} · ${x.p.label}${x.date ? ' · ' + frDate(x.date) + (x.heure ? ' à ' + x.heure : '') : ''}${prix}${prochain}</div></div><div class="todo-actions">${btn}</div></div>`;
+        const prix = prixDe(x.c) ? ' · ' + prixDe(x.c) + ' €' : '';
+        let sub = FREQ_LABELS[x.c.frequence] + prix, extra = '', cls = '';
+        if (x.etat === 'acaler') {
+            const j = joursAvant(today, x.p.fin);
+            cls = ' late';
+            extra = `<div class="todo-due">${x.p.label} · ${j <= 0 ? "dernier jour aujourd'hui" : 'reste ' + j + ' jour' + (j > 1 ? 's' : '') + ' (avant le ' + frDate(x.p.fin) + ')'}</div>`;
+        } else if (x.etat === 'avalider') {
+            cls = ' warn';
+            sub += ' · prévu le ' + frDate(x.date) + (x.heure ? ' à ' + x.heure : '');
+        } else if (x.etat === 'cale') {
+            sub = (x.date === today ? "Aujourd'hui" : frDate(x.date)) + (x.heure ? ' à ' + x.heure : '') + ' · ' + sub;
+        } else {
+            sub = 'Fait le ' + frDate(x.date) + ' · ' + sub;
+            if (x.c.rdv && x.c.rdv.date > x.p.fin) sub += ' · suivant le ' + frDate(x.c.rdv.date);
+        }
+        return `<div class="todo-item${cls}"><div class="todo-info"><div class="todo-name">${cname(x.c)}</div><div class="todo-sub">${sub}</div>${extra}</div><div class="todo-actions">${btn}</div></div>`;
     };
-    const groupe = (etat, vide, btn) => {
-        const l = contrats.filter(x => x.etat === etat).sort((a, b) => (a.date || a.p.fin) < (b.date || b.p.fin) ? -1 : 1);
-        return l.length ? l.map(x => ligne(x, btn(x))).join('') : `<div class="rdv-empty">${vide}</div>`;
-    };
-    document.getElementById('plan-acaler').innerHTML = groupe('acaler', contrats.length ? 'Tout est calé pour cette période 👍' : 'Aucun client sous contrat. Choisis une fréquence dans la fiche d\'un client (Modifier).', x => smsBtn(x) + `<button class="todo-btn" onclick="openCalModal(${x.c.id})">Caler</button>`);
-    document.getElementById('plan-avalider').innerHTML = groupe('avalider', 'Rien à confirmer', x => `<button class="todo-btn ok" onclick="openPassageModal(${x.c.id})">Passage fait</button><button class="todo-btn" onclick="openCalModal(${x.c.id})">Décaler</button>`);
+    const groupe = (e, vide, btn) => L[e].length ? L[e].map(x => ligne(x, btn(x))).join('') : `<div class="rdv-empty">${vide}</div>`;
+    document.getElementById('plan-acaler').innerHTML = groupe('acaler', contrats.length ? 'Aucun oubli : tous tes clients ont une date 👍' : 'Aucun client sous contrat. Choisis une fréquence dans la fiche d\'un client (Modifier).', x => smsBtn(x) + `<button class="todo-btn" onclick="openCalModal(${x.c.id})">Caler</button>`);
+    document.getElementById('plan-avalider').innerHTML = groupe('avalider', 'Rien à confirmer', x => `<button class="todo-btn ok" onclick="openPassageModal(${x.c.id})">Fait</button><button class="todo-btn" onclick="openCalModal(${x.c.id})">Décaler</button>`);
     document.getElementById('plan-cales').innerHTML = groupe('cale', 'Aucun passage calé', x => `<button class="todo-btn" onclick="openCalModal(${x.c.id})">Modifier</button>`);
-    document.getElementById('plan-faits').innerHTML = groupe('fait', 'Aucun passage fait sur la période', x => x.c.rdv && x.c.rdv.date > x.p.fin ? '' : `<button class="todo-btn" onclick="openCalModal(${x.c.id}, true)">Caler le prochain</button>`);
+    document.getElementById('plan-faits').innerHTML = groupe('fait', 'Aucun passage fait sur la période', x => x.c.rdv && x.c.rdv.date > x.p.fin ? '' : `<button class="todo-btn" onclick="openCalModal(${x.c.id}, true)">Caler le suivant</button>`);
     renderAgenda(today);
+
+    // Compteurs des onglets
+    const setN = (id, n, color) => { const e = document.getElementById(id); e.textContent = n; const t = e.parentNode; t.classList.remove('red', 'orange', 'has'); if (n) t.classList.add(color || 'has'); };
+    setN('pt-acaler', L.acaler.length, 'red'); setN('pt-avalider', L.avalider.length, 'orange');
+    setN('pt-cale', L.cale.length); setN('pt-fait', L.fait.length);
+
+    // Bandeau d'état : savoir en un coup d'oeil si un client est oublié
+    const noms = l => l.slice(0, 3).map(x => cname(x.c)).join(', ') + (l.length > 3 ? ' +' + (l.length - 3) : '');
+    let st;
+    if (!contrats.length) st = { cls: 'grey', ico: '📋', t: 'Aucun contrat', s: 'Ouvre un client → Modifier → choisis une fréquence', tab: 'acaler' };
+    else if (L.acaler.length) st = { cls: 'red', ico: '⚠️', t: L.acaler.length + ' client' + (L.acaler.length > 1 ? 's' : '') + ' à caler', s: noms(L.acaler), tab: 'acaler' };
+    else if (L.avalider.length) st = { cls: 'orange', ico: '⏳', t: L.avalider.length + ' passage' + (L.avalider.length > 1 ? 's' : '') + ' à confirmer', s: noms(L.avalider) + ' · date passée', tab: 'avalider' };
+    else st = { cls: 'green', ico: '✓', t: 'Aucun oubli', s: 'Les ' + contrats.length + ' clients sous contrat ont une date ou sont faits', tab: 'agenda' };
+    if (contrats.length && L.acaler.length && L.avalider.length) st.s += ` · et ${L.avalider.length} à confirmer`;
+    document.getElementById('plan-status').innerHTML = `<div class="plan-status ${st.cls}" onclick="setPlanTab('${st.tab}')"><div class="ps-ico">${st.ico}</div><div><div class="ps-t">${st.t}</div><div class="ps-s">${st.s}</div></div></div>`;
+
     // CA prévu des contrats, ramené au mois
     const parMois = { hebdo: 52 / 12, '2sem': 26 / 12, mensuel: 1, trimestriel: 1 / 3 };
-    const ca = contrats.reduce((s, x) => s + ((x.c.devis && (x.c.devis.totalRecurrent || x.c.devis.total)) || 0) * (parMois[x.c.frequence] || 0), 0);
-    const sansPrix = contrats.filter(x => !(x.c.devis && (x.c.devis.totalRecurrent || x.c.devis.total))).length;
+    const ca = contrats.reduce((s, x) => s + (prixDe(x.c) || 0) * (parMois[x.c.frequence] || 0), 0);
+    const sansPrix = contrats.filter(x => !prixDe(x.c)).length;
+    document.getElementById('plan-resume').textContent = contrats.length ? `${contrats.length} client${contrats.length > 1 ? 's' : ''} sous contrat · ≈ ${Math.round(ca).toLocaleString('fr-FR')} € / mois` : 'Contrats récurrents';
     document.getElementById('plan-stats').innerHTML = `<div class="dash-row"><span class="k">Clients sous contrat</span><span class="v">${contrats.length}</span></div>
         <div class="dash-row"><span class="k">CA prévu des contrats</span><span class="v" style="color:var(--accent)">≈ ${Math.round(ca).toLocaleString('fr-FR')} € / mois</span></div>
         ${sansPrix ? `<div class="dash-row"><span class="k">${sansPrix} contrat${sansPrix > 1 ? 's' : ''} sans prix : fais-leur un devis</span></div>` : ''}`;
-    const n = contrats.filter(x => x.etat === 'acaler' || x.etat === 'avalider').length;
+
+    // Onglet ouvert : à l'arrivée sur la page, le plus urgent
+    if (autoTab || !PLAN_TAB) setPlanTab(L.acaler.length ? 'acaler' : L.avalider.length ? 'avalider' : 'agenda');
+    else setPlanTab(PLAN_TAB);
+
+    const n = L.acaler.length + L.avalider.length;
     const b = document.getElementById('nav-planning-badge');
     b.textContent = n; b.style.display = n ? 'flex' : 'none';
     return { contrats, n };
@@ -1574,7 +1644,7 @@ function switchPage(name) {
     if (name === 'clients') { loadDevisBadge(); renderClients();
 renderDashboard(); }
     if (name === 'dashboard') renderDashboard();
-    if (name === 'planning') renderPlanning();
+    if (name === 'planning') renderPlanning(true);
     window.scrollTo(0, 0);
 }
 
