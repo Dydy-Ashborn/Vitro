@@ -1523,6 +1523,14 @@ function renderPlanning(autoTab) {
     b.textContent = n; b.style.display = n ? 'flex' : 'none';
     return { contrats, n };
 }
+// Ouvre l'appli Maps du téléphone (Android : geo:, iPhone : Plans), sinon Google Maps web
+function mapsUrl(adr) {
+    const q = encodeURIComponent(adr || '');
+    const ua = navigator.userAgent;
+    if (/Android/i.test(ua)) return 'geo:0,0?q=' + q;
+    if (/iPhone|iPad|iPod/i.test(ua)) return 'maps://?q=' + q;
+    return 'https://www.google.com/maps/search/?api=1&query=' + q;
+}
 function smsBtn(x) {
     if (!x.c.tel) return '';
     const quand = { hebdo: 'cette semaine', '2sem': 'ces deux semaines', mensuel: 'ce mois-ci', trimestriel: 'dans les semaines à venir' }[x.c.frequence] || 'prochainement';
@@ -1544,7 +1552,7 @@ function renderAgenda(today) {
             html += `<div class="ag-day">${lbl}</div>`;
         }
         const prix = c.devis && (c.devis.totalRecurrent || c.devis.total);
-        const maps = c.adresse ? `<a href="https://maps.google.com/?q=${encodeURIComponent(c.adresse)}" target="_blank" rel="noopener">${c.adresse}</a>` : 'Sans adresse';
+        const maps = c.adresse ? `<a href="${mapsUrl(c.adresse)}">${c.adresse}</a>` : 'Sans adresse';
         html += `<div class="ag-item"><div class="ag-time">${c.rdv.heure || ''}</div><div class="ag-info"><div class="todo-name">${cname(c)}${prix ? ' · ' + prix + ' €' : ''}</div><div class="todo-sub">${maps}${c.tel ? ` · <a href="tel:${c.tel.replace(/\s/g, '')}">${c.tel}</a>` : ''}</div></div></div>`;
     });
     document.getElementById('plan-agenda').innerHTML = html;
@@ -2480,7 +2488,7 @@ function renderClientModal(id) {
     }
 
     const mapsBtn = client.adresse
-        ? `<a href="https://maps.apple.com/?q=${encodeURIComponent(client.adresse)}" target="_blank" style="flex-shrink:0;padding:4px 10px;background:rgba(26,159,212,0.1);border:1px solid rgba(26,159,212,0.25);border-radius:6px;color:var(--accent);font-size:0.68rem;font-family:'DM Mono',monospace;text-decoration:none"><i class="fas fa-map-location-dot"></i> Maps</a>`
+        ? `<a href="${mapsUrl(client.adresse)}" style="flex-shrink:0;padding:4px 10px;background:rgba(26,159,212,0.1);border:1px solid rgba(26,159,212,0.25);border-radius:6px;color:var(--accent);font-size:0.68rem;font-family:'DM Mono',monospace;text-decoration:none"><i class="fas fa-map-location-dot"></i> Maps</a>`
         : '';
 
     document.getElementById('cdm-body').innerHTML = `
