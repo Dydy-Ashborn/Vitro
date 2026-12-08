@@ -427,6 +427,17 @@
         .ent-btn { width: 100%; padding: 11px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.82rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
         .hist-btn { background: none; border: 1px solid var(--border); border-radius: 6px; color: var(--accent); font-size: 0.65rem; font-family: 'DM Mono', monospace; padding: 3px 7px; cursor: pointer; margin-left: 4px; }
         .app-logo { display: block; width: 100%; max-width: 320px; height: auto; margin: 0 auto 14px; border-radius: 12px; }
+        .plan-layout { max-width: 640px; margin: 0 auto; padding: 16px 16px 120px; display: flex; flex-direction: column; gap: 10px; }
+        .plan-title { font-size: 1.3rem; font-weight: 800; color: #0d2040; }
+        .plan-sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+        .nav-badge { position: absolute; top: 4px; right: calc(50% - 22px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #f06a4a; color: #fff; font-size: 0.62rem; font-weight: 800; font-family: 'DM Mono', monospace; display: flex; align-items: center; justify-content: center; }
+        .todo-item.done { opacity: 0.6; }
+        .todo-actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+        .ag-day { font-size: 0.7rem; font-family: 'DM Mono', monospace; color: var(--accent); margin: 6px 2px 0; text-transform: capitalize; }
+        .ag-item { display: flex; gap: 12px; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; }
+        .ag-time { font-family: 'DM Mono', monospace; font-weight: 800; font-size: 0.9rem; color: var(--accent); flex-shrink: 0; width: 48px; }
+        .ag-info { flex: 1; min-width: 0; }
+        .ag-info a { color: var(--muted); }
         /* MONTH SELECTOR */
         .month-selector { display: flex; align-items: center; justify-content: space-between; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 16px; }
         .month-nav { background: none; border: none; color: var(--muted); font-size: 1.1rem; cursor: pointer; padding: 4px 8px; transition: color 0.15s; }
@@ -517,10 +528,12 @@
             <div class="label-title" style="font-size:0.88rem;font-weight:600">Fréquence</div>
             <div class="recurrent-sub" id="freq-sub">Passage unique — plein tarif</div>
         </div>
-        <div style="display:flex;gap:8px">
-            <button class="seg-btn active" id="freq-ponctuel" onclick="setFreq('ponctuel')">Une fois</button>
-            <button class="seg-btn" id="freq-mensuel" onclick="setFreq('mensuel')">Mensuel</button>
-            <button class="seg-btn" id="freq-2sem" onclick="setFreq('2sem')">2 semaines</button>
+        <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px">
+            <button class="seg-btn active" id="freq-ponctuel" onclick="setFreq('ponctuel')">1 fois</button>
+            <button class="seg-btn" id="freq-hebdo" onclick="setFreq('hebdo')">Semaine</button>
+            <button class="seg-btn" id="freq-2sem" onclick="setFreq('2sem')">2 sem.</button>
+            <button class="seg-btn" id="freq-mensuel" onclick="setFreq('mensuel')">Mois</button>
+            <button class="seg-btn" id="freq-trimestriel" onclick="setFreq('trimestriel')">3 mois</button>
         </div>
     </div>
 
@@ -635,8 +648,10 @@
                 <div class="form-group" style="grid-column:1/-1"><label class="form-label">Fréquence</label>
                     <select class="form-input" id="f-freq">
                         <option value="ponctuel">Une fois</option>
-                        <option value="mensuel">Mensuel</option>
+                        <option value="hebdo">Toutes les semaines</option>
                         <option value="2sem">Toutes les 2 semaines</option>
+                        <option value="mensuel">Tous les mois</option>
+                        <option value="trimestriel">Tous les 3 mois</option>
                     </select>
                 </div>
             </div>
@@ -677,6 +692,26 @@
 
 
 <!-- PAGE DASHBOARD -->
+<div id="page-planning" class="page">
+<div class="plan-layout">
+    <div class="plan-head">
+        <div class="plan-title">Contrats à caler</div>
+        <div class="plan-sub">Chaque nouvelle période, les clients sous contrat reviennent ici. Cale une date : c'est réglé pour cette période.</div>
+    </div>
+    <div class="dash-card" id="plan-stats"></div>
+    <div class="dash-section-label">Mes 14 prochains jours</div>
+    <div class="rdv-list" id="plan-agenda"></div>
+    <div class="dash-section-label">À caler</div>
+    <div class="rdv-list" id="plan-acaler"></div>
+    <div class="dash-section-label">À confirmer</div>
+    <div class="rdv-list" id="plan-avalider"></div>
+    <div class="dash-section-label">Calés</div>
+    <div class="rdv-list" id="plan-cales"></div>
+    <div class="dash-section-label">Faits</div>
+    <div class="rdv-list" id="plan-faits"></div>
+</div>
+</div>
+
 <div id="page-dashboard" class="page active">
 <div class="dashboard-layout">
     <img class="app-logo" alt="DB Cleaner - Nettoyage de vitres">
@@ -742,6 +777,11 @@
         <span class="nav-icon"><i class="fas fa-users"></i></span>
         <span class="nav-label">Clients</span>
     </button>
+    <button class="nav-btn" id="nav-planning" onclick="switchPage('planning')" style="position:relative">
+        <span class="nav-icon"><i class="fas fa-calendar-check"></i></span>
+        <span class="nav-label">Planning</span>
+        <span class="nav-badge" id="nav-planning-badge" style="display:none"></span>
+    </button>
     <button class="nav-btn active" id="nav-dashboard" onclick="switchPage('dashboard')">
         <span class="nav-icon"><i class="fas fa-chart-bar"></i></span>
         <span class="nav-label">Dashboard</span>
@@ -764,6 +804,15 @@
                     <div class="form-group"><label class="form-label">Heure</label><input class="form-input" id="m-heure" type="time"></div>
                 </div>
             </div>
+            <div class="form-group"><label class="form-label">Contrat (fréquence de passage)</label>
+                <select class="form-input" id="m-freq">
+                    <option value="ponctuel">Une fois (pas de contrat)</option>
+                    <option value="hebdo">Toutes les semaines</option>
+                    <option value="2sem">Toutes les 2 semaines</option>
+                    <option value="mensuel">Tous les mois</option>
+                    <option value="trimestriel">Tous les 3 mois</option>
+                </select>
+            </div>
             <div>
                 <div class="modal-section-label" style="margin-bottom:8px">Devis</div>
                 <div class="modal-devis-badge" id="m-devis-badge">
@@ -781,6 +830,30 @@
     </div>
 </div>
 
+
+<!-- CALER MODAL -->
+<div class="modal-overlay" id="cal-modal">
+    <div class="modal">
+        <div class="modal-header">
+            <div class="modal-title" id="cal-title">Caler le passage</div>
+            <button class="modal-close" onclick="closeCalModal()"><i class="fas fa-xmark"></i></button>
+        </div>
+        <div class="modal-body">
+            <div style="font-size:0.75rem;font-family:'DM Mono',monospace;color:var(--muted)" id="cal-sub"></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                <div class="form-group"><label class="form-label">Date</label><input class="form-input" id="cal-date" type="date"></div>
+                <div class="form-group"><label class="form-label">Heure</label><input class="form-input" id="cal-heure" type="time" value="17:00"></div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between">
+                <div><div class="ics-label" style="font-size:0.82rem;font-weight:600">Ajouter à mon agenda</div><div class="ics-sub">Fichier .ics pour le calendrier du téléphone</div></div>
+                <label class="toggle-wrap"><input type="checkbox" id="cal-ics" checked><span class="toggle-slider"></span></label>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-modal-save" onclick="saveCal()"><i class="fas fa-calendar-check"></i> Caler ce passage</button>
+        </div>
+    </div>
+</div>
 
 <!-- HISTORY MODAL -->
 <div class="modal-overlay" id="history-modal">
@@ -1045,7 +1118,8 @@ function renderTempsGrid() {
 }
 renderTempsGrid();
 renderTypes();
-const FREQ_LABELS = { ponctuel: 'Une fois', mensuel: 'Mensuel', '2sem': 'Toutes les 2 semaines' };
+const FREQ_LABELS = { ponctuel: 'Une fois', hebdo: 'Toutes les semaines', '2sem': 'Toutes les 2 semaines', mensuel: 'Mensuel', trimestriel: 'Tous les 3 mois' };
+const FREQS = ['ponctuel', 'hebdo', '2sem', 'mensuel', 'trimestriel'];
 let calcFreq = 'ponctuel';
 let lastState = {};
 
@@ -1188,7 +1262,7 @@ const encDate = e => e.paidAt || e.date;
 let dashMonth = new Date().getMonth();
 let dashYear = new Date().getFullYear();
 
-const MONTHS_FR = ['Janvier','Fevrier','Mars','Avril','Mai','Juin','Juillet','Aout','Septembre','Octobre','Novembre','Decembre'];
+const MONTHS_FR = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
 const MONTHS_SHORT = ['jan','fev','mar','avr','mai','jun','jul','aou','sep','oct','nov','dec'];
 
 function changeMonth(dir) {
@@ -1302,7 +1376,7 @@ function renderDashboard() {
 }
 
 // -- GESTION : PLANNING, IMPAYÉS, URSSAF --------------------
-const FREQ_JOURS = { mensuel: 30, '2sem': 14 };
+const FREQ_JOURS = { hebdo: 7, '2sem': 14, mensuel: 30, trimestriel: 91 };
 function addDays(dateStr, n) { const [y, m, d] = dateStr.split('-').map(Number); const x = new Date(y, m - 1, d + n); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }
 function joursEntre(a, b) { const p = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }; return Math.round((p(b) - p(a)) / 86400000); }
 function prochainPassage(c) {
@@ -1315,19 +1389,129 @@ function prochainPassage(c) {
     if (last > todayStr()) return null; // déjà planifié
     return addDays(last, jours);
 }
+// -- PLANNING DES CONTRATS -----------------------------------
+// Période en cours selon la fréquence : semaine (lun-dim), 2 semaines, mois, trimestre
+const MOIS_COURT = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function periodeDe(freq, dateStr) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    if (freq === 'hebdo' || freq === '2sem') {
+        const lundi = new Date(y, m - 1, d - ((dt.getDay() + 6) % 7));
+        let debut = lundi;
+        if (freq === '2sem') {
+            const ref = new Date(2026, 0, 5); // lundi de référence
+            const sem = Math.round((lundi - ref) / 604800000);
+            debut = new Date(lundi.getFullYear(), lundi.getMonth(), lundi.getDate() - (((sem % 2) + 2) % 2) * 7);
+        }
+        const fin = new Date(debut.getFullYear(), debut.getMonth(), debut.getDate() + (freq === 'hebdo' ? 6 : 13));
+        return { debut: iso(debut), fin: iso(fin), label: (freq === 'hebdo' ? 'Semaine du ' : 'Quinzaine du ') + debut.getDate() + ' ' + MOIS_COURT[debut.getMonth()] };
+    }
+    if (freq === 'trimestriel') {
+        const q = Math.floor((m - 1) / 3);
+        return { debut: iso(new Date(y, q * 3, 1)), fin: iso(new Date(y, q * 3 + 3, 0)), label: 'T' + (q + 1) + ' ' + y + ' (' + MOIS_COURT[q * 3] + ' – ' + MOIS_COURT[q * 3 + 2] + ')' };
+    }
+    return { debut: iso(new Date(y, m - 1, 1)), fin: iso(new Date(y, m, 0)), label: MONTHS_FR[m - 1] + ' ' + y };
+}
+function etatContrat(c, today) {
+    const p = periodeDe(c.frequence, today);
+    const dans = x => x && x >= p.debut && x <= p.fin;
+    const fait = (c.historique || []).find(e => dans(e.date));
+    if (fait) return { etat: 'fait', p, date: fait.date };
+    if (c.rdv && dans(c.rdv.date)) return { etat: c.rdv.date < today ? 'avalider' : 'cale', p, date: c.rdv.date, heure: c.rdv.heure };
+    return { etat: 'acaler', p };
+}
+function renderPlanning() {
+    const today = todayStr();
+    const contrats = getClients().filter(c => c.frequence && c.frequence !== 'ponctuel').map(c => ({ c, ...etatContrat(c, today) }));
+    const ligne = (x, btn) => {
+        const prochain = x.c.rdv && x.c.rdv.date > x.p.fin ? ' · prochain calé le ' + frDate(x.c.rdv.date) : '';
+        const prix = x.c.devis && (x.c.devis.totalRecurrent || x.c.devis.total) ? ' · ' + (x.c.devis.totalRecurrent || x.c.devis.total) + ' €' : '';
+        return `<div class="todo-item${x.etat === 'fait' ? ' done' : ''}"><div class="todo-info"><div class="todo-name">${cname(x.c)}</div>
+        <div class="todo-sub">${FREQ_LABELS[x.c.frequence]} · ${x.p.label}${x.date ? ' · ' + frDate(x.date) + (x.heure ? ' à ' + x.heure : '') : ''}${prix}${prochain}</div></div><div class="todo-actions">${btn}</div></div>`;
+    };
+    const groupe = (etat, vide, btn) => {
+        const l = contrats.filter(x => x.etat === etat).sort((a, b) => (a.date || a.p.fin) < (b.date || b.p.fin) ? -1 : 1);
+        return l.length ? l.map(x => ligne(x, btn(x))).join('') : `<div class="rdv-empty">${vide}</div>`;
+    };
+    document.getElementById('plan-acaler').innerHTML = groupe('acaler', contrats.length ? 'Tout est calé pour cette période 👍' : 'Aucun client sous contrat. Choisis une fréquence dans la fiche d\'un client (Modifier).', x => smsBtn(x) + `<button class="todo-btn" onclick="openCalModal(${x.c.id})">Caler</button>`);
+    document.getElementById('plan-avalider').innerHTML = groupe('avalider', 'Rien à confirmer', x => `<button class="todo-btn ok" onclick="openPassageModal(${x.c.id})">Passage fait</button><button class="todo-btn" onclick="openCalModal(${x.c.id})">Décaler</button>`);
+    document.getElementById('plan-cales').innerHTML = groupe('cale', 'Aucun passage calé', x => `<button class="todo-btn" onclick="openCalModal(${x.c.id})">Modifier</button>`);
+    document.getElementById('plan-faits').innerHTML = groupe('fait', 'Aucun passage fait sur la période', x => x.c.rdv && x.c.rdv.date > x.p.fin ? '' : `<button class="todo-btn" onclick="openCalModal(${x.c.id}, true)">Caler le prochain</button>`);
+    renderAgenda(today);
+    // CA prévu des contrats, ramené au mois
+    const parMois = { hebdo: 52 / 12, '2sem': 26 / 12, mensuel: 1, trimestriel: 1 / 3 };
+    const ca = contrats.reduce((s, x) => s + ((x.c.devis && (x.c.devis.totalRecurrent || x.c.devis.total)) || 0) * (parMois[x.c.frequence] || 0), 0);
+    const sansPrix = contrats.filter(x => !(x.c.devis && (x.c.devis.totalRecurrent || x.c.devis.total))).length;
+    document.getElementById('plan-stats').innerHTML = `<div class="dash-row"><span class="k">Clients sous contrat</span><span class="v">${contrats.length}</span></div>
+        <div class="dash-row"><span class="k">CA prévu des contrats</span><span class="v" style="color:var(--accent)">≈ ${Math.round(ca).toLocaleString('fr-FR')} € / mois</span></div>
+        ${sansPrix ? `<div class="dash-row"><span class="k">${sansPrix} contrat${sansPrix > 1 ? 's' : ''} sans prix : fais-leur un devis</span></div>` : ''}`;
+    const n = contrats.filter(x => x.etat === 'acaler' || x.etat === 'avalider').length;
+    const b = document.getElementById('nav-planning-badge');
+    b.textContent = n; b.style.display = n ? 'flex' : 'none';
+    return { contrats, n };
+}
+function smsBtn(x) {
+    if (!x.c.tel) return '';
+    const quand = { hebdo: 'cette semaine', '2sem': 'ces deux semaines', mensuel: 'ce mois-ci', trimestriel: 'dans les semaines à venir' }[x.c.frequence] || 'prochainement';
+    const msg = 'Bonjour' + (x.c.prenom ? ' ' + x.c.prenom : '') + ', c\'est ' + (ENT.nomCommercial || 'DB Cleaner') + ' pour le nettoyage de vos vitres. Quel jour vous arrangerait ' + quand + ' ? Merci !';
+    return `<a class="todo-btn" href="sms:${x.c.tel.replace(/\s/g, '')}?body=${encodeURIComponent(msg)}">SMS</a>`;
+}
+// Vue tournée : tous les rendez-vous des 14 prochains jours, groupés par jour
+function renderAgenda(today) {
+    const fin = addDays(today, 13);
+    const rdvs = getClients().filter(c => c.rdv && c.rdv.date >= today && c.rdv.date <= fin)
+        .sort((a, b) => (a.rdv.date + a.rdv.heure) < (b.rdv.date + b.rdv.heure) ? -1 : 1);
+    if (!rdvs.length) { document.getElementById('plan-agenda').innerHTML = '<div class="rdv-empty">Aucun passage calé sur les 14 prochains jours</div>'; return; }
+    let jour = '', html = '';
+    rdvs.forEach(c => {
+        if (c.rdv.date !== jour) {
+            jour = c.rdv.date;
+            const [y, m, d] = jour.split('-').map(Number);
+            const lbl = jour === today ? "Aujourd'hui" : jour === addDays(today, 1) ? 'Demain' : new Date(y, m - 1, d).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+            html += `<div class="ag-day">${lbl}</div>`;
+        }
+        const prix = c.devis && (c.devis.totalRecurrent || c.devis.total);
+        const maps = c.adresse ? `<a href="https://maps.google.com/?q=${encodeURIComponent(c.adresse)}" target="_blank" rel="noopener">${c.adresse}</a>` : 'Sans adresse';
+        html += `<div class="ag-item"><div class="ag-time">${c.rdv.heure || ''}</div><div class="ag-info"><div class="todo-name">${cname(c)}${prix ? ' · ' + prix + ' €' : ''}</div><div class="todo-sub">${maps}${c.tel ? ` · <a href="tel:${c.tel.replace(/\s/g, '')}">${c.tel}</a>` : ''}</div></div></div>`;
+    });
+    document.getElementById('plan-agenda').innerHTML = html;
+}
+let calClientId = null;
+function openCalModal(id, prochaine) {
+    const c = getClients().find(x => x.id === id);
+    if (!c) return;
+    calClientId = id;
+    const today = todayStr(), pc = periodeDe(c.frequence, today), p = prochaine ? periodeDe(c.frequence, addDays(pc.fin, 1)) : pc;
+    document.getElementById('cal-title').textContent = (prochaine ? 'Caler le prochain : ' : 'Caler ') + cname(c);
+    document.getElementById('cal-sub').textContent = FREQ_LABELS[c.frequence] + ' · ' + p.label + ' (du ' + frDate(p.debut) + ' au ' + frDate(p.fin) + ')';
+    const di = document.getElementById('cal-date');
+    di.min = today > p.debut ? today : p.debut; di.max = p.fin;
+    di.value = c.rdv && c.rdv.date >= di.min && c.rdv.date <= p.fin ? c.rdv.date : di.min;
+    if (c.rdv && c.rdv.heure) document.getElementById('cal-heure').value = c.rdv.heure;
+    document.getElementById('cal-modal').classList.add('open');
+}
+function closeCalModal() { document.getElementById('cal-modal').classList.remove('open'); calClientId = null; }
+function saveCal() {
+    const date = document.getElementById('cal-date').value, heure = document.getElementById('cal-heure').value || '09:00';
+    if (!calClientId || !date) { showToast('Choisis une date', 'error'); return; }
+    const clients = getClients(), idx = clients.findIndex(c => c.id === calClientId);
+    if (idx === -1) return;
+    clients[idx].rdv = { date, heure };
+    saveClients(clients);
+    if (document.getElementById('cal-ics').checked) downloadICS(clients[idx]);
+    closeCalModal();
+    renderPlanning(); renderClients(); renderDashboard();
+    showToast('Passage calé le ' + frDate(date), 'success');
+}
+
 function renderGestion(clients) {
     const today = todayStr();
-    // Planning : clients réguliers à replanifier dans les 7 jours
-    const aPlanifier = clients.map(c => ({ c, due: prochainPassage(c) }))
-        .filter(x => x.due && joursEntre(today, x.due) <= 7)
-        .sort((a, b) => a.due < b.due ? -1 : 1);
-    document.getElementById('dash-planning').innerHTML = aPlanifier.length ? aPlanifier.map(({ c, due }) => {
-        const j = joursEntre(today, due);
-        const quand = j < 0 ? 'en retard de ' + (-j) + ' j' : j === 0 ? "aujourd'hui" : 'dans ' + j + ' j';
-        return `<div class="todo-item"><div class="todo-info"><div class="todo-name">${cname(c)}</div>
-            <div class="todo-sub" style="${j < 0 ? 'color:var(--accent2)' : ''}">${FREQ_LABELS[c.frequence]} · prévu le ${frDate(due)} (${quand})</div></div>
-            <button class="todo-btn" onclick="openPassageModal(${c.id})">Planifier</button></div>`;
-    }).join('') : '<div class="rdv-empty">Rien à planifier cette semaine</div>';
+    // Planning : renvoi vers l'onglet Planning
+    const { n } = renderPlanning();
+    document.getElementById('dash-planning').innerHTML = n
+        ? `<div class="todo-item"><div class="todo-info"><div class="todo-name">${n} passage${n > 1 ? 's' : ''} de contrat à caler ou confirmer</div><div class="todo-sub">Clients sous contrat, période en cours</div></div><button class="todo-btn" onclick="switchPage('planning')">Ouvrir</button></div>`
+        : '<div class="rdv-empty">Tous les contrats sont calés</div>';
 
     // Impayés : passages réalisés non encaissés
     const impayes = [];
@@ -1388,6 +1572,7 @@ function switchPage(name) {
     if (name === 'clients') { loadDevisBadge(); renderClients();
 renderDashboard(); }
     if (name === 'dashboard') renderDashboard();
+    if (name === 'planning') renderPlanning();
     window.scrollTo(0, 0);
 }
 
@@ -1400,7 +1585,7 @@ function step(id, d) {
 
 function setFreq(f) {
     calcFreq = f;
-    ['ponctuel', 'mensuel', '2sem'].forEach(k => document.getElementById('freq-' + k).classList.toggle('active', k === f));
+    FREQS.forEach(k => document.getElementById('freq-' + k).classList.toggle('active', k === f));
     calc();
 }
 
@@ -2407,7 +2592,8 @@ function openPassageModal(clientId) {
     if (!client) return;
 
     const now = new Date();
-    document.getElementById('p-date').value = now.toISOString().slice(0,10);
+    // Passage déjà calé (aujourd'hui ou avant) : on reprend sa date, sinon aujourd'hui
+    document.getElementById('p-date').value = client.rdv && client.rdv.date && client.rdv.date <= todayStr() ? client.rdv.date : todayStr();
     document.getElementById('p-heure').value = client.rdv ? client.rdv.heure : '08:30';
     document.getElementById('p-ics').checked = true;
     document.getElementById('p-sale').checked = false;
@@ -2497,7 +2683,7 @@ function confirmPassage() {
     if (useIcs) downloadICS(clients[idx]);
     closePassageModal();
     renderClients();
-    renderDashboard();
+    renderDashboard(); renderPlanning();
     showToast('Passage enregistré', 'success');
 }
 
@@ -2531,6 +2717,7 @@ function openEditModal(id) {
     document.getElementById('m-date').value = client.rdv ? client.rdv.date : '';
     document.getElementById('m-heure').value = client.rdv ? client.rdv.heure : '';
     document.getElementById('m-ics').checked = true;
+    document.getElementById('m-freq').value = client.frequence || 'ponctuel';
 
     // Show current or pending devis
     const devis = getDevis();
@@ -2563,12 +2750,13 @@ function saveEdit() {
     const devis = getDevis();
 
     if (date && heure) clients[idx].rdv = { date, heure };
+    clients[idx].frequence = document.getElementById('m-freq').value;
     if (devis && devis.total > 0) clients[idx].devis = devis;
 
     saveClients(clients);
     if (useIcs && clients[idx].rdv) downloadICS(clients[idx]);
     closeModal();
-    renderClients();
+    renderClients(); renderPlanning();
     showToast('Client mis à jour', 'success');
 }
 
@@ -2702,7 +2890,7 @@ document.querySelectorAll('.app-logo').forEach(img => img.src = 'data:image/jpeg
 
 // -- FENÊTRES DU BAS : fermeture en tapant à côté ------------
 const SHEET_CLOSE = {
-    'tarif-modal': () => closeTarifModal(), 'new-client-modal': () => closeNewClientModal(), 'edit-modal': () => closeModal(),
+    'cal-modal': () => closeCalModal(), 'tarif-modal': () => closeTarifModal(), 'new-client-modal': () => closeNewClientModal(), 'edit-modal': () => closeModal(),
     'history-modal': () => closeHistoryModal(), 'passage-modal': () => closePassageModal(), 'confirm-modal': () => closeConfirm(),
     'ent-modal': () => closeEntModal(), 'client-detail-modal': () => closeClientModal()
 };

@@ -1,4 +1,4 @@
-const CACHE = 'dbcleaner-v19';
+const CACHE = 'dbcleaner-v20';
 
 self.addEventListener('install', e => {
     e.waitUntil(
