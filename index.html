@@ -176,6 +176,8 @@
 
         /* SEGMENTED + RESULT EXTRAS */
         .seg-btn { flex: 1; padding: 8px; border-radius: 8px; font-family: 'Syne', sans-serif; font-size: 0.8rem; font-weight: 700; cursor: pointer; border: 1px solid var(--border); background: var(--surface2); color: var(--muted); transition: all 0.15s; touch-action: manipulation; }
+        .freq-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+        .freq-grid .seg-btn { padding: 11px 2px; font-size: 0.76rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
         .seg-btn.active { border-color: rgba(26,159,212,0.4); background: rgba(26,159,212,0.15); color: var(--accent); }
         .next-price { margin-top: 6px; font-size: 0.78rem; font-family: 'DM Mono', monospace; color: var(--accent2); }
         .next-price b { color: var(--text); }
@@ -528,9 +530,9 @@
             <div class="label-title" style="font-size:0.88rem;font-weight:600">Fréquence</div>
             <div class="recurrent-sub" id="freq-sub">Passage unique — plein tarif</div>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px">
-            <button class="seg-btn active" id="freq-ponctuel" onclick="setFreq('ponctuel')">1 fois</button>
-            <button class="seg-btn" id="freq-hebdo" onclick="setFreq('hebdo')">Semaine</button>
+        <div class="freq-grid">
+            <button class="seg-btn active" id="freq-ponctuel" onclick="setFreq('ponctuel')">1×</button>
+            <button class="seg-btn" id="freq-hebdo" onclick="setFreq('hebdo')">Sem.</button>
             <button class="seg-btn" id="freq-2sem" onclick="setFreq('2sem')">2 sem.</button>
             <button class="seg-btn" id="freq-mensuel" onclick="setFreq('mensuel')">Mois</button>
             <button class="seg-btn" id="freq-trimestriel" onclick="setFreq('trimestriel')">3 mois</button>
