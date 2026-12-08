@@ -1059,7 +1059,7 @@ const STORAGE_KEY = 'vitro_clients';
 // -- ENTREPRISE & NUMÉROTATION ------------------------------
 const ENT_DEFAUT = {
     nomCommercial: 'DB Cleaner', nomEI: '', siret: '', adresse: '', tel: '', email: '',
-    mentionTVA: 'TVA non applicable, art. 293 B du CGI', paiements: 'Liquide · Virement',
+    mentionTVA: 'TVA non applicable, art. 293 B du CGI', paiements: 'Liquide · Virement · Carte bancaire',
     declaration: 'trimestriel', tauxCotis: 21.5, plafond: 83600, seuilTVA: 37500, autreCA: 0, autreCAPrec: 0,
     seuilTVAmaj: 41250, tauxTVA: 20, tvaMode: 'auto', numTVA: ''
 };
@@ -1073,6 +1073,13 @@ if (!localStorage.getItem('vitro_migr_temps2')) {
     delete TARIF.tempsInt; delete TARIF.majSale; delete TARIF.escabeau;
     localStorage.setItem(TARIF_KEY, JSON.stringify(TARIF));
     localStorage.setItem('vitro_migr_temps2', '1');
+    pushSettings();
+}
+if (!localStorage.getItem('vitro_migr_carte')) {
+    // Ajout de la carte bancaire (Tap to Pay) aux moyens de paiement
+    if (ENT.paiements === 'Liquide · Virement' || /wero/i.test(ENT.paiements || '')) { ENT.paiements = 'Liquide · Virement · Carte bancaire'; localStorage.setItem(ENT_KEY, JSON.stringify(ENT)); }
+    localStorage.setItem('vitro_migr_carte', '1');
+    localStorage.setItem('vitro_migr_dec26', '1');
     pushSettings();
 }
 if (!localStorage.getItem('vitro_migr_dec26')) {
@@ -1328,7 +1335,7 @@ function renderGestion(clients) {
     impayes.sort((a, b) => a.e.date < b.e.date ? -1 : 1);
     document.getElementById('dash-impayes').innerHTML = impayes.length ? impayes.map(({ c, e }) => {
         const j = joursEntre(e.date, today);
-        const msg = 'Bonjour' + (c.prenom ? ' ' + c.prenom : '') + ', petit rappel pour le nettoyage de vitres du ' + frDate(e.date) + ' (' + (e.tvaTaux ? e2(ttc(e.amount, e.tvaTaux)) + ' TTC' : e.amount + ' €') + (e.factureNum ? ', facture ' + e.factureNum : '') + '). Paiement possible : ' + (ENT.paiements || 'liquide ou virement') + '. Merci ! ' + (ENT.nomCommercial || 'DB Cleaner');
+        const msg = 'Bonjour' + (c.prenom ? ' ' + c.prenom : '') + ', petit rappel pour le nettoyage de vitres du ' + frDate(e.date) + ' (' + (e.tvaTaux ? e2(ttc(e.amount, e.tvaTaux)) + ' TTC' : e.amount + ' €') + (e.factureNum ? ', facture ' + e.factureNum : '') + '). Paiement possible : ' + (ENT.paiements || 'liquide, virement ou carte bancaire') + '. Merci ! ' + (ENT.nomCommercial || 'DB Cleaner');
         const relance = c.tel ? `<a class="todo-btn" href="sms:${c.tel.replace(/\s/g, '')}?body=${encodeURIComponent(msg)}">SMS</a>`
             : c.email ? `<a class="todo-btn" href="mailto:${c.email}?subject=${encodeURIComponent('Rappel de paiement')}&body=${encodeURIComponent(msg)}">Mail</a>` : '';
         return `<div class="todo-item"><div class="todo-info"><div class="todo-name">${cname(c)} · ${e.amount} €</div>
@@ -1822,7 +1829,7 @@ function buildPDF({ titre, client, lignes, total, totalRecurrent, freq, isInvoic
         cond.push('Devis valable 30 jours. Prix forfaitaire pour les prestations décrites ci-dessus.');
         if (totalRecurrent) cond.push("Passage régulier sans engagement : il s'arrête quand vous le souhaitez.");
     }
-    cond.push('Moyens de paiement : ' + (ENT.paiements || 'Liquide · Virement'));
+    cond.push('Moyens de paiement : ' + (ENT.paiements || 'Liquide · Virement · Carte bancaire'));
     const mention = tvaTaux > 0 ? (ENT.numTVA ? 'N° TVA intracommunautaire : ' + ENT.numTVA : '') : ENT.mentionTVA;
     if (mention) cond.push(mention);
     cond.forEach(c => { const t = doc.splitTextToSize(c, R - M); doc.text(t, M, y); y += 4.2 * t.length + 0.8; });
