@@ -626,6 +626,8 @@
                 <div class="form-group"><label class="form-label">Taux horaire (€/h)</label><input class="form-input" id="t-taux" type="number" min="0" step="1"></div>
                 <div class="form-group"><label class="form-label">Minimum passage (€)</label><input class="form-input" id="t-minimum" type="number" min="0" step="1"></div>
                 <div class="form-group"><label class="form-label">Vitres hautes, escabeau ou canule (+% temps)</label><input class="form-input" id="t-majHaut" type="number" min="0" step="5"></div>
+                <div class="form-group"><label class="form-label">Encadrements à nettoyer (+% temps)</label><input class="form-input" id="t-majCadre" type="number" min="0" step="5"></div>
+                <div class="form-group"><label class="form-label">Encombré, meubles à bouger (+min par vitre)</label><input class="form-input" id="t-minEncombre" type="number" min="0" step="0.5"></div>
                 <div class="form-group"><label class="form-label">Remise récurrent (−%)</label><input class="form-input" id="t-remiseRec" type="number" min="0" max="90" step="5"></div>
                 <div class="form-group"><label class="form-label">Arrondi (€)</label><input class="form-input" id="t-arrondi" type="number" min="1" step="1"></div>
                 <div class="form-group" style="grid-column:1/-1;margin-top:6px"><label class="form-label" style="color:var(--accent)">Temps par face (min)</label></div>
@@ -1083,7 +1085,7 @@ const VITRES = [
 const TYPES = VITRES.map(v => v.id);
 const VITRE = Object.fromEntries(VITRES.map(v => [v.id, v]));
 const TEMPS_DEFAUT = Object.fromEntries(VITRES.map(v => [v.id, v.temps]));
-const TARIF_DEFAUT = { taux: 38, minimum: 25, majHaut: 30, remiseRec: 0, arrondi: 5, prixLitre: 2.05, conso: 8, margeRoute: 50, kmGratuit: 0, trajetPct: 50, vitesse: 50, temps: { ...TEMPS_DEFAUT } };
+const TARIF_DEFAUT = { taux: 38, minimum: 25, majHaut: 30, minEncombre: 2, majCadre: 50, remiseRec: 0, arrondi: 5, prixLitre: 2.05, conso: 8, margeRoute: 50, kmGratuit: 0, trajetPct: 50, vitesse: 50, temps: { ...TEMPS_DEFAUT } };
 const TARIF_KEY = 'vitro_tarif_horaire_v1';
 let TARIF = (() => {
     try {
@@ -1099,12 +1101,15 @@ const prixMin = min => min / 60 * TARIF.taux;
 
 // Lignes du calculateur : un groupe de vitres identiques
 let LIGNES = [];
-const nouvelleLigne = () => ({ type: 'fenetre', qty: 1, deuxFaces: true, haut: false, gratt: false });
-// Minutes pour UNE vitre de la ligne : temps par face × nombre de faces, +% si en hauteur
+const nouvelleLigne = () => ({ type: 'fenetre', qty: 1, deuxFaces: true, haut: false, encombre: false, cadre: false, gratt: false });
+// Minutes pour UNE vitre de la ligne : temps par face × nombre de faces, +% si en hauteur,
+// +% si encadrements à nettoyer, + minutes fixes si meubles à déplacer
 function tempsLigne(l, T) {
     const t = T.temps[l.type] || 0;
     let nettoyage = t * (l.deuxFaces ? 2 : 1);
+    if (l.cadre) nettoyage *= 1 + (T.majCadre || 0) / 100;
     if (l.haut) nettoyage *= 1 + T.majHaut / 100;
+    if (l.encombre) nettoyage += T.minEncombre || 0;
     return { base: nettoyage, gratt: 0 };
 }
 function renderTypes() {
@@ -1118,6 +1123,8 @@ function renderTypes() {
         <div class="vline-opts">
             <span class="chip${l.deuxFaces ? ' on' : ''}" onclick="toggleLigne(${i},'deuxFaces')">2 faces</span>
             <span class="chip${l.haut ? ' on' : ''}" onclick="toggleLigne(${i},'haut')">Hauteur</span>
+            <span class="chip${l.cadre ? ' on' : ''}" onclick="toggleLigne(${i},'cadre')">Encadrements</span>
+            <span class="chip${l.encombre ? ' on' : ''}" onclick="toggleLigne(${i},'encombre')">Encombré</span>
             <span class="vline-price" id="lp-l${i}"></span>
         </div>
     </div>`).join('');
@@ -1692,6 +1699,8 @@ function computeDevis() {
         if (l.gratt) { grattMin += l.qty * t.gratt; nbGratt += l.qty; }
         const opts = [l.deuxFaces ? '2 faces' : '1 face'];
         if (l.haut) opts.push('en hauteur');
+        if (l.cadre) opts.push('encadrements compris');
+        if (l.encombre) opts.push('accès à dégager');
         lignes.push({ label: VITRE[l.type].label + ', ' + opts.join(', '), qty: l.qty, pu, sub, gratte: 0 });
     });
     const brut = base;
@@ -1937,7 +1946,7 @@ document.addEventListener('click', e => {
 
 
 // -- RÉGLAGES TARIFS ----------------------------------------
-const TARIF_FIELDS = ['taux', 'minimum', 'majHaut', 'remiseRec', 'arrondi', 'prixLitre', 'conso', 'margeRoute', 'kmGratuit', 'trajetPct', 'vitesse'];
+const TARIF_FIELDS = ['taux', 'minimum', 'majHaut', 'majCadre', 'minEncombre', 'remiseRec', 'arrondi', 'prixLitre', 'conso', 'margeRoute', 'kmGratuit', 'trajetPct', 'vitesse'];
 function fillTarifForm(t) {
     TARIF_FIELDS.forEach(k => document.getElementById('t-' + k).value = t[k]);
     TYPES.forEach(id => document.getElementById('tt-' + id).value = t.temps[id]);
