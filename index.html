@@ -12,17 +12,17 @@
         import { getFirestore, collection, getDocs, getDoc, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
         const firebaseConfig = {
-            apiKey: "AIzaSyBcwkhPgpjjhD2tqjimE5NQb2Txt8ksvJY",
-            authDomain: "vitro-21ec6.firebaseapp.com",
-            projectId: "vitro-21ec6",
-            storageBucket: "vitro-21ec6.firebasestorage.app",
-            messagingSenderId: "551058200240",
-            appId: "1:551058200240:web:63bccbafcf90258566cd75"
+            apiKey: "AIzaSyDeudIcTvD-Tp-YJbi2EBn8vFihv38Ar6E",
+            authDomain: "nettio-d70db.firebaseapp.com",
+            projectId: "nettio-d70db",
+            storageBucket: "nettio-d70db.firebasestorage.app",
+            messagingSenderId: "820139080255",
+            appId: "1:820139080255:web:e0d3b16d674cfc74ef968a"
         };
 
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
-        const COL = 'clients';
+        const COL = 'dbc_clients'; // préfixe dbc_ : le projet Firebase est partagé avec Nettio
 
         // Expose Firebase functions to global scope
         window._fb = {
@@ -37,17 +37,17 @@
                 return snap.docs.map(d => d.data());
             },
             async saveSettings(data) {
-                await setDoc(doc(db, 'settings', 'config'), data, { merge: true });
+                await setDoc(doc(db, 'dbc_settings', 'config'), data, { merge: true });
             },
             async getSettings() {
-                const snap = await getDoc(doc(db, 'settings', 'config'));
+                const snap = await getDoc(doc(db, 'dbc_settings', 'config'));
                 return snap.exists() ? snap.data() : null;
             },
             listenDemandes(callback) {
-                return onSnapshot(collection(db, 'demandes'), snap => callback(snap.docs.map(d => d.data())), e => console.warn('Demandes', e));
+                return onSnapshot(collection(db, 'dbc_demandes'), snap => callback(snap.docs.map(d => d.data())), e => console.warn('Demandes', e));
             },
             async updateDemande(id, data) {
-                await setDoc(doc(db, 'demandes', String(id)), data, { merge: true });
+                await setDoc(doc(db, 'dbc_demandes', String(id)), data, { merge: true });
             },
             listenClients(callback) {
                 return onSnapshot(collection(db, COL), snap => {
