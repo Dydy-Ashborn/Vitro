@@ -43,6 +43,12 @@
                 const snap = await getDoc(doc(db, 'settings', 'config'));
                 return snap.exists() ? snap.data() : null;
             },
+            listenDemandes(callback) {
+                return onSnapshot(collection(db, 'demandes'), snap => callback(snap.docs.map(d => d.data())), e => console.warn('Demandes', e));
+            },
+            async updateDemande(id, data) {
+                await setDoc(doc(db, 'demandes', String(id)), data, { merge: true });
+            },
             listenClients(callback) {
                 return onSnapshot(collection(db, COL), snap => {
                     const clients = snap.docs.map(d => d.data());
@@ -417,6 +423,21 @@
         .bar > div { height: 100%; background: var(--accent); border-radius: 99px; }
         .bar.warn > div { background: var(--accent2); }
         .bar.danger > div { background: var(--danger); }
+        .dem-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+        .dem-card.acc { border-left: 4px solid #2ecc71; }
+        .dem-card.err { border-left: 4px solid var(--danger); }
+        .dem-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+        .dem-name { font-weight: 800; font-size: 0.98rem; }
+        .dem-sub { font-size: 0.7rem; font-family: 'DM Mono', monospace; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+        .dem-total { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.15rem; color: var(--accent); white-space: nowrap; }
+        .dem-lines { font-size: 0.74rem; color: var(--text); background: var(--surface2); border-radius: 10px; padding: 8px 10px; line-height: 1.6; }
+        .dem-msg { font-size: 0.74rem; color: var(--muted); font-style: italic; }
+        .dem-photos { display: flex; gap: 6px; flex-wrap: wrap; }
+        .dem-photos a { width: 64px; height: 64px; border-radius: 8px; overflow: hidden; background: var(--surface2); display: block; }
+        .dem-photos img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .dem-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+        .dem-pill { display: inline-block; font-size: 0.6rem; font-family: 'DM Mono', monospace; padding: 2px 7px; border-radius: 6px; margin-left: 6px; vertical-align: middle; background: rgba(46,204,113,0.15); color: #2ecc71; }
+        .dem-pill.err { background: rgba(240,106,74,0.15); color: var(--danger); }
         .todo-item { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; gap: 10px; }
         .todo-info { flex: 1; min-width: 0; }
         .todo-name { font-weight: 700; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -720,6 +741,23 @@
 
 
 <!-- PAGE DASHBOARD -->
+<div id="page-demandes" class="page">
+<div class="plan-layout">
+    <div class="plan-head">
+        <div class="plan-title">Demandes du site</div>
+        <div class="plan-sub" id="dem-resume">Devis envoyés automatiquement depuis db-cleaner.netlify.app</div>
+    </div>
+    <div class="plan-tabs" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+        <button class="plan-tab" data-dt="accepte" onclick="setDemTab('accepte')"><span class="pt-n" id="dt-accepte">0</span><span class="pt-l">À planifier</span></button>
+        <button class="plan-tab" data-dt="envoye" onclick="setDemTab('envoye')"><span class="pt-n" id="dt-envoye">0</span><span class="pt-l">En attente</span></button>
+        <button class="plan-tab" data-dt="planifie" onclick="setDemTab('planifie')"><span class="pt-n" id="dt-planifie">0</span><span class="pt-l">Planifiés</span></button>
+        <button class="plan-tab" data-dt="archive" onclick="setDemTab('archive')"><span class="pt-n" id="dt-archive">0</span><span class="pt-l">Archivés</span></button>
+    </div>
+    <div class="plan-help" id="dem-help"></div>
+    <div class="rdv-list" id="dem-list"><div class="rdv-empty">Chargement…</div></div>
+</div>
+</div>
+
 <div id="page-planning" class="page">
 <div class="plan-layout">
     <div class="plan-head">
@@ -811,6 +849,11 @@
         <span class="nav-icon"><i class="fas fa-calendar-check"></i></span>
         <span class="nav-label">Planning</span>
         <span class="nav-badge" id="nav-planning-badge" style="display:none"></span>
+    </button>
+    <button class="nav-btn" id="nav-demandes" onclick="switchPage('demandes')" style="position:relative">
+        <span class="nav-icon"><i class="fas fa-inbox"></i></span>
+        <span class="nav-label">Demandes</span>
+        <span class="nav-badge" id="nav-demandes-badge" style="display:none"></span>
     </button>
     <button class="nav-btn active" id="nav-dashboard" onclick="switchPage('dashboard')">
         <span class="nav-icon"><i class="fas fa-chart-bar"></i></span>
@@ -1307,7 +1350,15 @@ function changeMonth(dir) {
     renderDashboard();
 }
 
+function publierTVA() {
+    try {
+        const t = tvaEtat().taux || 0;
+        if (localStorage.getItem('vitro_tva_publie') === String(t)) return;
+        if (window._fbAvailable && window._fb && window._fb.saveSettings) window._fb.saveSettings({ tvaTaux: t }).then(() => localStorage.setItem('vitro_tva_publie', String(t))).catch(() => {});
+    } catch (e) {}
+}
 function renderDashboard() {
+    publierTVA();
     const clients = getClients();
     const now = new Date();
     const monthStr = dashYear + '-' + String(dashMonth + 1).padStart(2, '0');
@@ -1561,7 +1612,19 @@ function openCalModal(id, prochaine) {
     const c = getClients().find(x => x.id === id);
     if (!c) return;
     calClientId = id;
-    const today = todayStr(), pc = periodeDe(c.frequence, today), p = prochaine ? periodeDe(c.frequence, addDays(pc.fin, 1)) : pc;
+    const today = todayStr();
+    if (!c.frequence || c.frequence === 'ponctuel') {
+        // Passage unique : n'importe quelle date à venir
+        document.getElementById('cal-title').textContent = 'Planifier ' + cname(c);
+        document.getElementById('cal-sub').textContent = 'Passage unique';
+        const di = document.getElementById('cal-date');
+        di.min = today; di.max = '';
+        di.value = c.rdv && c.rdv.date >= today ? c.rdv.date : today;
+        if (c.rdv && c.rdv.heure) document.getElementById('cal-heure').value = c.rdv.heure;
+        document.getElementById('cal-modal').classList.add('open');
+        return;
+    }
+    const pc = periodeDe(c.frequence, today), p = prochaine ? periodeDe(c.frequence, addDays(pc.fin, 1)) : pc;
     document.getElementById('cal-title').textContent = (prochaine ? 'Caler le prochain : ' : 'Caler ') + cname(c);
     document.getElementById('cal-sub').textContent = FREQ_LABELS[c.frequence] + ' · ' + p.label + ' (du ' + frDate(p.debut) + ' au ' + frDate(p.fin) + ')';
     const di = document.getElementById('cal-date');
@@ -1580,7 +1643,7 @@ function saveCal() {
     saveClients(clients);
     if (document.getElementById('cal-ics').checked) downloadICS(clients[idx]);
     closeCalModal();
-    renderPlanning(); renderClients(); renderDashboard();
+    renderPlanning(); renderClients(); renderDashboard(); renderDemandes();
     showToast('Passage calé le ' + frDate(date), 'success');
 }
 
@@ -1652,6 +1715,7 @@ function switchPage(name) {
 renderDashboard(); }
     if (name === 'dashboard') renderDashboard();
     if (name === 'planning') renderPlanning(true);
+    if (name === 'demandes') renderDemandes(true);
     window.scrollTo(0, 0);
 }
 
@@ -2966,6 +3030,126 @@ if (window._fbAvailable) {
         }
     });
 }
+
+
+// -- DEMANDES DU SITE (devis automatiques) -------------------
+const SITE_URL = 'https://db-cleaner.netlify.app';
+let DEMANDES = (() => { try { return JSON.parse(localStorage.getItem('vitro_demandes')) || []; } catch { return []; } })();
+let DEM_TAB = null;
+const demGroupe = d => d.status === 'erreur_mail' ? 'envoye' : (d.status || 'envoye');
+function setDemTab(t) {
+    DEM_TAB = t;
+    document.querySelectorAll('[data-dt]').forEach(e => e.classList.toggle('active', e.dataset.dt === t));
+    renderDemandes();
+}
+function startDemandes() {
+    if (startDemandes.on || !window._fb || !window._fb.listenDemandes) return;
+    startDemandes.on = true;
+    window._fb.listenDemandes(list => {
+        DEMANDES = list;
+        try { localStorage.setItem('vitro_demandes', JSON.stringify(list)); } catch {}
+        renderDemandes();
+    });
+}
+const demLien = d => SITE_URL + '/devis/?t=' + d.id;
+const demDate = iso => iso ? new Date(iso).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) + ' ' + new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
+function renderDemandes(auto) {
+    const groupes = { accepte: [], envoye: [], planifie: [], archive: [] };
+    DEMANDES.forEach(d => (groupes[demGroupe(d)] || groupes.envoye).push(d));
+    Object.values(groupes).forEach(l => l.sort((a, b) => (b.acceptedAt || b.createdAt || '') < (a.acceptedAt || a.createdAt || '') ? -1 : 1));
+    const nAcc = groupes.accepte.length, nErr = DEMANDES.filter(d => d.status === 'erreur_mail').length;
+    const b = document.getElementById('nav-demandes-badge');
+    if (b) { b.textContent = nAcc + nErr; b.style.display = nAcc + nErr ? 'flex' : 'none'; }
+    if (!document.getElementById('dem-list')) return;
+    Object.keys(groupes).forEach(k => {
+        const e = document.getElementById('dt-' + k); e.textContent = groupes[k].length;
+        const t = e.parentNode; t.classList.remove('red', 'orange', 'has');
+        if (groupes[k].length) t.classList.add(k === 'accepte' ? 'red' : k === 'envoye' && nErr ? 'orange' : 'has');
+    });
+    if (auto || !DEM_TAB) DEM_TAB = nAcc ? 'accepte' : 'envoye';
+    document.querySelectorAll('[data-dt]').forEach(e => e.classList.toggle('active', e.dataset.dt === DEM_TAB));
+    const ca = groupes.accepte.concat(groupes.planifie).reduce((s, d) => s + ((d.calc && d.calc.ttc) || 0), 0);
+    document.getElementById('dem-resume').textContent = DEMANDES.length
+        ? `${DEMANDES.length} demande${DEMANDES.length > 1 ? 's' : ''} · ${groupes.accepte.length + groupes.planifie.length} acceptée${groupes.accepte.length + groupes.planifie.length > 1 ? 's' : ''} · ${Math.round(ca).toLocaleString('fr-FR')} € signés`
+        : 'Les demandes de devis du site arrivent ici automatiquement.';
+    document.getElementById('dem-help').textContent = {
+        accepte: 'Devis acceptés par le client : appelle-le et planifie l\'intervention.',
+        envoye: 'Devis envoyés, pas encore acceptés. Relance au bout de quelques jours.',
+        planifie: 'Interventions planifiées : le client est dans ta liste Clients.',
+        archive: 'Demandes classées (refusées, doublons, spam…).'
+    }[DEM_TAB];
+    const l = groupes[DEM_TAB] || [];
+    document.getElementById('dem-list').innerHTML = l.length ? l.map(demCard).join('') : `<div class="rdv-empty">${DEM_TAB === 'accepte' ? 'Aucun devis à planifier 👍' : 'Rien ici pour l\'instant'}</div>`;
+}
+function demCard(d) {
+    const c = d.calc || { lignes: [], extra: [], ttc: 0 };
+    const esc = s => String(s ?? '').replace(/[&<>"]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]));
+    const tel = (d.tel || '').replace(/\s/g, '');
+    const adr = [d.adresse, d.commune].filter(Boolean).join(', ');
+    const lignes = c.lignes.map(x => `${x.qty} × ${esc(x.label)} <span style="color:var(--muted)">(${esc(x.opts)})</span>`).join('<br>')
+        + (d.encombre ? '<br>Meubles à déplacer' : '') + (c.temps ? `<br><span style="color:var(--muted)">≈ ${c.temps} min sur place + trajet</span>` : '');
+    const photos = (d.photos || []).map(k => `<a href="${SITE_URL}/api/photo?k=${encodeURIComponent(k)}" target="_blank" rel="noopener"><img loading="lazy" src="${SITE_URL}/api/photo?k=${encodeURIComponent(k)}" alt="Photo"></a>`).join('');
+    const prenom = (d.nom || '').split(' ')[0];
+    const relance = encodeURIComponent(`Bonjour ${prenom}, avez-vous pu regarder le devis DB Cleaner pour vos vitres ? Vous pouvez l'accepter ici : ${demLien(d)}`);
+    const pill = d.status === 'accepte' || d.status === 'planifie' ? `<span class="dem-pill">signé ${demDate(d.acceptedAt)}</span>` : d.status === 'erreur_mail' ? '<span class="dem-pill err">mail non parti</span>' : '';
+    const id = esc(d.id);
+    let actions = '';
+    if (d.status === 'accepte') actions += `<button class="todo-btn ok" onclick="planifierDemande('${id}')">Planifier</button>`;
+    if (d.status === 'envoye' || d.status === 'erreur_mail') actions += `<button class="todo-btn ok" onclick="accepterDemande('${id}')">Accepté par tél.</button>`;
+    if (d.status === 'planifie' && d.clientId) actions += `<button class="todo-btn" onclick="switchPage('clients')">Voir client</button>`;
+    if (tel) actions += `<a class="todo-btn" href="tel:${esc(tel)}">Appeler</a><a class="todo-btn" href="sms:${esc(tel)}${d.status === 'envoye' ? '?body=' + relance : ''}">SMS</a>`;
+    if (d.email) actions += `<a class="todo-btn" href="mailto:${esc(d.email)}?subject=${encodeURIComponent('Votre devis DB Cleaner ' + (d.num || ''))}${d.status === 'envoye' || d.status === 'erreur_mail' ? '&body=' + relance : ''}">Mail</a>`;
+    if (adr) actions += `<a class="todo-btn" href="${mapsUrl(adr)}">Maps</a>`;
+    actions += `<button class="todo-btn" onclick="copierLienDemande('${id}')">Lien devis</button>`;
+    actions += d.status === 'archive' ? `<button class="todo-btn" onclick="majDemande('${id}',{status:'envoye'})">Restaurer</button>` : d.status !== 'planifie' ? `<button class="todo-btn" onclick="majDemande('${id}',{status:'archive'})">Archiver</button>` : '';
+    return `<div class="dem-card${d.status === 'accepte' ? ' acc' : d.status === 'erreur_mail' ? ' err' : ''}">
+        <div class="dem-top"><div><div class="dem-name">${esc(d.nom)}${pill}</div>
+        <div class="dem-sub">${esc(d.type || '')} · ${esc(adr || 'commune ?')}${d.horsZone ? ' · hors zone' : ''}<br>${esc(FREQ_LABELS[d.frequence] || 'Une fois')} · ${esc(d.num || '')} · reçu ${demDate(d.createdAt)}</div></div>
+        <div class="dem-total">${(c.ttc || 0).toLocaleString('fr-FR')} €</div></div>
+        <div class="dem-lines">${lignes}</div>
+        ${d.message ? `<div class="dem-msg">« ${esc(d.message)} »</div>` : ''}
+        ${photos ? `<div class="dem-photos">${photos}</div>` : ''}
+        <div class="dem-actions">${actions}</div></div>`;
+}
+function majDemande(id, data) {
+    const d = DEMANDES.find(x => x.id === id); if (d) Object.assign(d, data);
+    renderDemandes();
+    if (window._fb && window._fb.updateDemande) window._fb.updateDemande(id, data).catch(e => { console.warn(e); showToast('Synchro impossible, réessaie', 'error'); });
+}
+function accepterDemande(id) {
+    showConfirm({ title: 'Devis accepté ?', msg: 'Le client a donné son accord par téléphone ou de vive voix.', icon: '✅', label: 'Oui, accepté', danger: false,
+        onConfirm: () => majDemande(id, { status: 'accepte', acceptedAt: new Date().toISOString(), acceptNom: 'Accord par téléphone' }) });
+}
+function copierLienDemande(id) {
+    const d = DEMANDES.find(x => x.id === id); if (!d) return;
+    (navigator.clipboard ? navigator.clipboard.writeText(demLien(d)) : Promise.reject()).then(() => showToast('Lien du devis copié', 'success')).catch(() => prompt('Lien du devis', demLien(d)));
+}
+// Crée (ou met à jour) la fiche client à partir de la demande, puis ouvre le calage de la date
+function planifierDemande(id) {
+    const d = DEMANDES.find(x => x.id === id); if (!d) return;
+    const c = d.calc || { lignes: [], extra: [], ttc: 0 };
+    const devis = {
+        total: c.ttc, totalRecurrent: d.frequence && d.frequence !== 'ponctuel' ? c.ttc : null, freq: d.frequence || 'ponctuel', remise: 0, num: d.num, source: 'site',
+        lignes: c.lignes.map(l => ({ label: l.label + ', ' + l.opts, qty: l.qty, pu: l.pu, sub: l.sub })).concat(c.extra.map(x => ({ label: x.label, qty: null, sub: x.sub })))
+    };
+    const clients = getClients();
+    let cl = clients.find(x => x.id === d.clientId) || (d.email && clients.find(x => (x.email || '').toLowerCase() === d.email.toLowerCase()));
+    const notes = [d.message, d.encombre ? 'Meubles à déplacer' : '', (d.photos || []).length ? d.photos.length + ' photo(s) dans Demandes' : '', 'Devis ' + d.num + ' accepté en ligne'].filter(Boolean).join(' · ');
+    if (cl) {
+        Object.assign(cl, { devis, frequence: d.frequence || cl.frequence, tel: cl.tel || d.tel, email: cl.email || d.email, adresse: cl.adresse || [d.adresse, d.commune].filter(Boolean).join(', ') });
+    } else {
+        cl = { id: Date.now(), type: /commerce|agence|location/i.test(d.type || '') ? 'pro' : 'particulier', boutique: d.nom, prenom: '', nom: '', tel: d.tel || '', email: d.email || '',
+            adresse: [d.adresse, d.commune].filter(Boolean).join(', '), frequence: d.frequence || 'ponctuel', notes, rdv: null, devis, paiement: 'pending', createdAt: new Date().toISOString(), historique: [] };
+        clients.push(cl);
+    }
+    saveClients(clients);
+    majDemande(id, { status: 'planifie', clientId: cl.id, planifieAt: new Date().toISOString() });
+    renderClients();
+    openCalModal(cl.id);
+}
+document.addEventListener('fb-ready', startDemandes);
+if (window._fbAvailable) startDemandes();
+renderDemandes();
 
 document.querySelectorAll('.app-logo').forEach(img => img.src = 'data:image/jpeg;base64,' + LOGO_PDF);
 
