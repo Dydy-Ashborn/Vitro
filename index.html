@@ -3146,7 +3146,7 @@ function planifierDemande(id) {
     if (cl) {
         Object.assign(cl, { devis, frequence: d.frequence || cl.frequence, tel: cl.tel || d.tel, email: cl.email || d.email, adresse: cl.adresse || [d.adresse, d.commune].filter(Boolean).join(', ') });
     } else {
-        cl = { id: Date.now(), type: /commerce|agence|location/i.test(d.type || '') ? 'pro' : 'particulier', boutique: d.nom, prenom: '', nom: '', tel: d.tel || '', email: d.email || '',
+        cl = { id: Date.now(), type: /pro|commerce|agence|location/i.test(d.type || '') ? 'pro' : 'particulier', boutique: d.nom, prenom: '', nom: '', tel: d.tel || '', email: d.email || '',
             adresse: [d.adresse, d.commune].filter(Boolean).join(', '), frequence: d.frequence || 'ponctuel', notes, rdv: null, devis, paiement: 'pending', createdAt: new Date().toISOString(), historique: [] };
         clients.push(cl);
     }
