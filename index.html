@@ -3117,7 +3117,7 @@ function demCard(d) {
     actions += `<button class="todo-btn danger" onclick="supprimerDemande('${id}')">Supprimer</button>`;
     return `<div class="dem-card${d.status === 'accepte' ? ' acc' : d.status === 'erreur_mail' ? ' err' : ''}">
         <div class="dem-top"><div><div class="dem-name">${esc(d.nom)}${pill}</div>
-        <div class="dem-sub">${esc(d.type || '')} · ${esc(adr || 'commune ?')}${d.horsZone ? ' · hors zone' : ''}<br>${esc(FREQ_LABELS[d.frequence] || 'Une fois')} · ${esc(d.num || '')} · reçu ${demDate(d.createdAt)}</div></div>
+        <div class="dem-sub">${esc(d.type || '')} · ${esc(adr || 'commune ?')}${d.horsZone ? ' · hors zone' : ''}<br>${d.formule ? 'Formule ' + esc({ exterieur: 'Extérieur', essentielle: 'Essentielle', integrale: 'Intégrale' }[d.formule] || d.formule) + ' · ' : ''}${esc(FREQ_LABELS[d.frequence] || 'Une fois')} · ${esc(d.num || '')} · reçu ${demDate(d.createdAt)}</div></div>
         <div class="dem-total">${(c.ttc || 0).toLocaleString('fr-FR')} €</div></div>
         <div class="dem-lines">${lignes}</div>
         ${d.message ? `<div class="dem-msg">« ${esc(d.message)} »</div>` : ''}
